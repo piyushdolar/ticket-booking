@@ -1,0 +1,89 @@
+{
+	"login": {
+		"title": "ເຂົ້າລະບົບ",
+		"emailLabel": "ອີເມວ",
+		"passwordLabel": "ລະຫັດຜ່ານ",
+		"submitButton": "ເຂົ້າລະບົບ",
+		"googleButton": "ເຂົ້າລະບົບດ້ວຍ Google",
+		"forgotPassword": "ລືມລະຫັດຜ່ານ?",
+		"resetLink": "ຣີເຊັດທີ່ນີ້"
+	},
+	"logo": "ລາວເທຣນບຸກ",
+	"nav": {
+		"home": "ໜ້າຫຼັກ",
+		"trainBooking": "ຈອງລົດໄຟ",
+		"privateTours": "ທ່ອງທຽວສ່ວນຕົວ",
+		"vanService": "ບໍລິການລົດຕູ້",
+		"contact": "ຕິດຕໍ່"
+	},
+	"register": {
+		"title": "ລົງທະບຽນ",
+		"emailLabel": "ອີເມວ",
+		"passwordLabel": "ລະຫັດຜ່ານ",
+		"submitButton": "ລົງທະບຽນ",
+		"googleButton": "ລົງທະບຽນດ້ວຍ Google",
+		"alreadyHaveAccount": "ມີບັນຊີຢູ່ແລ້ວ?",
+		"loginLink": "ເຂົ້າລະບົບ",
+		"nameLabel": "ຊື່",
+		"privacyPolicy": "ນະໂຍບາຍຄວາມສ່ວນຕົວ",
+		"termsOfService": "ເງື່ອນໄຂການໃຊ້ບໍລິການ"
+	},
+	"index": {
+		"heroTitle": "ການຈອງປີ້ລົດໄຟທີ່ງ່າຍ ແລະ ລວດໄວ",
+		"heroSubtitle": "ຈອງປີ້ລົດໄຟ, ທ່ອງທຽວສ່ວນຕົວ, ຫຼື ບໍລິການລົດຕູ້ໄດ້ຢ່າງສະດວກ.",
+		"bookNowButton": "ຈອງດຽວນີ້",
+		"servicesTitle": "ບໍລິການຂອງພວກເຮົາ",
+		"trainBookingTitle": "ການຈອງປີ້ລົດໄຟ",
+		"trainBookingDescription": "ຈອງປີ້ລົດໄຟສໍາລັບການເດີນທາງທົ່ວປະເທດລາວຢ່າງລວດໄວ ແລະ ສະດວກ.",
+		"privateToursTitle": "ທ່ອງທຽວສ່ວນຕົວ",
+		"privateToursDescription": "ສໍາຫຼັບການສໍາຫຼວດປະເທດລາວດ້ວຍແພັກເກດທ່ອງທຽວສ່ວນຕົວຂອງພວກເຮົາ.",
+		"vanServiceTitle": "ບໍລິການລົດຕູ້",
+		"vanServiceDescription": "ຈອງລົດຕູ້ສ່ວນຕົວຈາກສະຖານທີ່ໄປທີ່ໂຮງແຮມຂອງທ່ານ ຫຼື ກັບກັນ.",
+		"learnMore": "ຮຽນຮູ້ເພີ່ມເຕີມ"
+	},
+	"contact": {
+		"title": "ຕິດຕໍ່ພວກເຮົາ",
+		"subtitle": "ພວກເຮົາຢາກຟັງຄວາມຄິດເຫັນຂອງທ່ານ. ກະລຸນາກອກແບບຟອມຂ້າງລຸ່ມ.",
+		"nameLabel": "ຊື່",
+		"namePlaceholder": "ປ້ອນຊື່ຂອງທ່ານ",
+		"emailLabel": "ອີເມວ",
+		"emailPlaceholder": "ປ້ອນອີເມວຂອງທ່ານ",
+		"messageLabel": "ຂໍ້ຄວາມ",
+		"messagePlaceholder": "ປ້ອນຂໍ້ຄວາມຂອງທ່ານ",
+		"submitButton": "ສົ່ງຂໍ້ຄວາມ"
+	},
+	"faq": {
+		"title": "ຄໍາຖາມທີ່ຖາມມາຫຼາຍ",
+		"subtitle": "ຊອກຫາຄໍາຕອບສໍາລັບຄໍາຖາມທົ່ວໄປຂ້າງລຸ່ມ.",
+		"question1": "ຂ້ອຍຈະຈອງປີ້ລົດໄຟໄດ້ຢ່າງໃດ?",
+		"answer1": "ທ່ານສາມາດຈອງປີ້ລົດໄຟໄດ້ໂດຍໃຊ້ສ່ວນຂອງການຈອງລົດໄຟຂອງພວກເຮົາ.",
+		"question2": "ວິທີການຈ່າຍເງິນທີ່ຮັບ?",
+		"answer2": "ພວກເຮົາຮັບບັດເຄຣດິດ, ບັດເດບິດ, ແລະ PayPal."
+	},
+	"about": {
+		"title": "ກ່ຽວກັບພວກເຮົາ",
+		"description": "ພວກເຮົາມຸ່ງຫມັ້ນທີ່ຈະມອບປະສົບການຈອງທ່ອງທຽວທີ່ດີທີ່ສຸດໃນປະເທດລາວ."
+	},
+	"trainBooking": {
+		"title": "ຈອງປີ້ລົດໄຟ",
+		"selectDeparture": "ເລືອກສະຖານີອອກ",
+		"selectDestination": "ເລືອກສະຖານີປາຍທາງ",
+		"date": "ວັນເດີນທາງ",
+		"loadingButton": "ກຳລັງຈອງ...",
+		"submitButton": "ຈອງປີ້",
+		"error": {
+			"departureRequired": "ຈຳເປັນຕ້ອງເລືອກສະຖານີອອກ",
+			"destinationRequired": "ຈຳເປັນຕ້ອງເລືອກສະຖານີປາຍທາງ",
+			"dateRequired": "ຈຳເປັນຕ້ອງໃສ່ວັນເດີນທາງ"
+		}
+	},
+	"vanBooking": {
+		"title": "ການຈອງບໍລິການລົດຕູ້",
+		"selectPickupStation": "ເລືອກສະຖານທີ່ຂຶ້ນລົດໄຟ",
+		"selectDropoffHotel": "ເລືອກຊື່ໂຮງແຮມປາຍທາງ",
+		"date": "ວັນທີ",
+		"loadingButton": "ກໍາລັງຈອງ...",
+		"submitButton": "ຈອງດຽວນີ້",
+		"formError": "ກະລຸນາຕື່ມຂໍ້ມູນທີ່ຈໍາເປັນທັງໝົດ."
+	}
+}

@@ -1,15 +1,21 @@
 <template>
-    <div class="p-6 bg-white rounded-lg shadow-md text-center">
-        <h3 class="text-xl font-semibold">{{ title }}</h3>
-        <p class="mt-2 text-gray-600">{{ description }}</p>
-        <NuxtLink :to="link" class="text-blue-600 mt-3 inline-block hover:underline">Learn More →</NuxtLink>
-    </div>
+	<div class="p-6 bg-white rounded-lg shadow-md text-center">
+		<h3 class="text-xl font-semibold">{{ title }}</h3>
+		<p class="mt-2 text-gray-600">{{ description }}</p>
+		<Button :variant="'outline'" :block="false" :onClick="navigateToLink"> {{ $t('index.learnMore') }} → </Button>
+	</div>
 </template>
 
 <script setup>
-defineProps({
-    title: String,
-    description: String,
-    link: String,
-});
+	import Button from './Button.vue'
+
+	defineProps({
+		title: String,
+		description: String,
+		link: String
+	})
+
+	const navigateToLink = () => {
+		window.location.href = link
+	}
 </script>

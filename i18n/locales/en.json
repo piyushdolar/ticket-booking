@@ -1,0 +1,89 @@
+{
+	"login": {
+		"title": "Login",
+		"emailLabel": "Email",
+		"passwordLabel": "Password",
+		"submitButton": "Login",
+		"googleButton": "Sign in with Google",
+		"forgotPassword": "Forgot your password?",
+		"resetLink": "Reset here"
+	},
+	"logo": "Lao Train Booking",
+	"nav": {
+		"home": "Home",
+		"trainBooking": "Train Booking",
+		"privateTours": "Private Tours",
+		"vanService": "Van Service",
+		"contact": "Contact"
+	},
+	"register": {
+		"title": "Register",
+		"emailLabel": "Email",
+		"passwordLabel": "Password",
+		"submitButton": "Register",
+		"googleButton": "Sign up with Google",
+		"alreadyHaveAccount": "Already have an account?",
+		"loginLink": "Login",
+		"nameLabel": "Name",
+		"privacyPolicy": "Privacy Policy",
+		"termsOfService": "Terms of Service"
+	},
+	"index": {
+		"heroTitle": "Easy & Fast Train Ticket Booking",
+		"heroSubtitle": "Book train tickets, private tours, or van services with ease.",
+		"bookNowButton": "Book Now",
+		"servicesTitle": "Our Services",
+		"trainBookingTitle": "Train Ticket Booking",
+		"trainBookingDescription": "Book train tickets for travel across Laos quickly and conveniently.",
+		"privateToursTitle": "Private Tours",
+		"privateToursDescription": "Explore Laos with our customized private tour packages.",
+		"vanServiceTitle": "Van Service",
+		"vanServiceDescription": "Book a private van from the station to your hotel or vice versa.",
+		"learnMore": "Learn More"
+	},
+	"contact": {
+		"title": "Contact Us",
+		"subtitle": "We'd love to hear from you. Please fill out the form below.",
+		"nameLabel": "Name",
+		"namePlaceholder": "Enter your name",
+		"emailLabel": "Email",
+		"emailPlaceholder": "Enter your email",
+		"messageLabel": "Message",
+		"messagePlaceholder": "Enter your message",
+		"submitButton": "Send Message"
+	},
+	"faq": {
+		"title": "Frequently Asked Questions",
+		"subtitle": "Find answers to common questions below.",
+		"question1": "How can I book a train ticket?",
+		"answer1": "You can book a train ticket by using our Train Booking section.",
+		"question2": "What payment methods are accepted?",
+		"answer2": "We accept credit cards, debit cards, and PayPal."
+	},
+	"about": {
+		"title": "About Us",
+		"description": "We are dedicated to providing the best travel booking experience in Laos."
+	},
+	"trainBooking": {
+		"title": "Train Ticket Booking",
+		"selectDeparture": "Select Departure Station",
+		"selectDestination": "Select Destination Station",
+		"date": "Travel Date",
+		"loadingButton": "Booking...",
+		"submitButton": "Book Ticket",
+		"error": {
+			"departureRequired": "Departure is required",
+			"destinationRequired": "Destination is required",
+			"dateRequired": "Date is required"
+		}
+	},
+	"vanBooking": {
+		"title": "Van Service Booking",
+		"selectPickupStation": "Select Pick-up Train Station",
+		"selectDropoffHotel": "Select Drop-off Hotel Name",
+		"date": "Date",
+		"loadingButton": "Booking...",
+		"submitButton": "Book Now",
+		"formError": "Please fill in all required fields."
+	}
+}

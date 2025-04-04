@@ -2,15 +2,40 @@
 export default defineNuxtConfig({
 	devtools: { enabled: true },
 
-	modules: ['@nuxtjs/tailwindcss', '@pinia/nuxt', '@nuxtjs/i18n', '@nuxtjs/supabase', '@nuxt/image', '@nuxt/icon'],
+	modules: ['@nuxtjs/tailwindcss', '@pinia/nuxt', '@nuxtjs/i18n', '@nuxt/image', '@nuxt/icon', '@nuxtjs/supabase'],
 
 	supabase: {
 		redirect: false
+		// useSsrCookies: false
 	},
 
 	icon: {
 		serverBundle: {
-			collections: ['uil'] // <!--- this
+			collections: ['uil']
+		}
+	},
+
+	i18n: {
+		locales: [
+			{
+				name: 'English',
+				code: 'en',
+				file: 'en.json'
+			},
+			{
+				name: 'ພາສາລາວ',
+				code: 'la',
+				file: 'la.json'
+			}
+		],
+		lazy: true,
+		defaultLocale: 'en'
+	},
+
+	runtimeConfig: {
+		public: {
+			SUPABASE_URL: process.env.SUPABASE_URL,
+			SUPABASE_KEY: process.env.SUPABASE_KEY
 		}
 	},
 
