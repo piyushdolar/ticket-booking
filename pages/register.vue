@@ -32,25 +32,26 @@
 
 <script setup>
 import { z } from 'zod';
+import { useAuthStore } from '@/stores/auth';
 
+definePageMeta({
+    middleware: 'auth'
+})
+
+const authStore = useAuthStore();
 const email = ref('');
 const password = ref('');
-const supabase = useSupabaseClient();
-const router = useRouter();
 const isLoading = ref(false);
+const errors = ref({ email: '', password: '' });
 
 const validationSchema = z.object({
     email: z.string().email('Invalid email address'),
     password: z.string().min(6, 'Password must be at least 6 characters long'),
 });
 
-const errors = ref({ email: '', password: '' });
-
 async function handleRegister() {
-    // Clear previous errors
     errors.value = { email: '', password: '' };
 
-    // Validate inputs
     const validationResult = validationSchema.safeParse({
         email: email.value,
         password: password.value,
@@ -63,28 +64,14 @@ async function handleRegister() {
         return;
     }
 
-    isLoading.value = true; // Set loading state to true
+    isLoading.value = true;
     try {
-        // this.$toast.show('Logging in...');
-        const { data, error } = await supabase.auth.signUp({
-            email: email.value,
-            password: password.value,
-        });
-
-        if (error) {
-            console.error('Registration error:', error.message);
-            alert('Registration failed: ' + error.message);
-            return;
-        }
-
-        // this.$toast.success('Registration successful! Please check your email to confirm your account.');
-        console.log('Registration successful:', data);
-        router.push('/'); // Redirect to the login page
+        await authStore.register(email.value, password.value);
     } catch (err) {
-        console.error('Unexpected error:', err);
-        alert('An unexpected error occurred.');
+        console.error('Registration error:', err);
+        alert('Registration failed: ' + err.message);
     } finally {
-        isLoading.value = false; // Reset loading state
+        isLoading.value = false;
     }
 }
 </script>

@@ -1,8 +1,18 @@
+import { version } from './package.json'
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
 	devtools: { enabled: true },
 
-	modules: ['@nuxtjs/tailwindcss', '@pinia/nuxt', '@nuxtjs/i18n', '@nuxt/image', '@nuxt/icon', '@nuxtjs/supabase'],
+	modules: [
+		'@nuxtjs/tailwindcss',
+		'@pinia/nuxt',
+		'@nuxtjs/i18n',
+		'@nuxt/image',
+		'@nuxt/icon',
+		'@nuxtjs/supabase',
+		'@hypernym/nuxt-anime'
+	],
 
 	supabase: {
 		redirect: false
@@ -35,8 +45,13 @@ export default defineNuxtConfig({
 	runtimeConfig: {
 		public: {
 			SUPABASE_URL: process.env.SUPABASE_URL,
-			SUPABASE_KEY: process.env.SUPABASE_KEY
+			SUPABASE_KEY: process.env.SUPABASE_KEY,
+			version
 		}
+	},
+
+	build: {
+		transpile: ['naive-ui']
 	},
 
 	compatibilityDate: '2025-03-24'

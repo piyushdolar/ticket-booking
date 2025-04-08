@@ -8,7 +8,8 @@
 		"forgotPassword": "Forgot your password?",
 		"resetLink": "Reset here"
 	},
-	"logo": "Lao Train Booking",
+	"logout": "Logout",
+	"logo": "Laos Services",
 	"nav": {
 		"home": "Home",
 		"trainBooking": "Train Booking",
@@ -33,6 +34,7 @@
 		"heroSubtitle": "Book train tickets, private tours, or van services with ease.",
 		"bookNowButton": "Book Now",
 		"servicesTitle": "Our Services",
+		"servicesSubtitle": "Existing services for you.",
 		"trainBookingTitle": "Train Ticket Booking",
 		"trainBookingDescription": "Book train tickets for travel across Laos quickly and conveniently.",
 		"privateToursTitle": "Private Tours",
@@ -85,5 +87,10 @@
 		"loadingButton": "Booking...",
 		"submitButton": "Book Now",
 		"formError": "Please fill in all required fields."
+	},
+	"loading": "Loading...",
+	"error": {
+		"unexpected": "An unexpected error occurred.",
+		"requiredFields": "Please fill in all required fields."
 	}
 }

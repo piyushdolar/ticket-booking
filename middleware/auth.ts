@@ -1,5 +1,8 @@
-export default defineNuxtRouteMiddleware(async () => {
-	const supabase = useSupabase()
-	const { data } = await supabase.auth.getUser()
-	if (!data.user) return navigateTo('/login')
+export default defineNuxtRouteMiddleware(async to => {
+	const authStore = useAuthStore()
+	await authStore.checkAuth()
+
+	if (['/login', '/register'].includes(to.path?.toString() || '') && authStore.user) {
+		return navigateTo('/')
+	}
 })

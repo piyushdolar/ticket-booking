@@ -1,10 +1,19 @@
 <script setup lang="ts">
-// You might choose this based on an API call or logged-in status
+import { useAuthStore } from '@/stores/auth'
+const auth = useAuthStore()
 const layout = "default";
+
+onMounted(() => {
+    auth.checkAuth()
+
+})
 </script>
 
 <template>
     <NuxtLayout :name="layout">
         <NuxtPage />
+        <client-only fallback-tag="span" fallback="Loading...">
+            <Toast />
+        </client-only>
     </NuxtLayout>
 </template>

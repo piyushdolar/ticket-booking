@@ -15,12 +15,12 @@
         <!-- Features Section -->
         <section class="py-16 bg-gray-100">
             <div class="container mx-auto text-center">
-                <h2 class="text-4xl font-bold">{{ $t('index.servicesTitle') }}</h2>
-                <p class="mt-4 text-lg text-gray-600">{{ $t('index.servicesSubtitle') }}</p>
+                <h2 class="text-4xl font-bold text-gray-800">{{ $t('index.servicesTitle') }}</h2>
+                <p class="mt-2 text-lg text-gray-600">{{ $t('index.servicesSubtitle') }}</p>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
-                    <Card :title="$t('index.trainBookingTitle')" :description="$t('index.trainBookingDescription')" :link="'/trains'" />
-                    <Card :title="$t('index.privateToursTitle')" :description="$t('index.privateToursDescription')" :link="'/tours'" />
-                    <Card :title="$t('index.vanServiceTitle')" :description="$t('index.vanServiceDescription')" :link="'/van-service'" />
+                    <Card :title="$t('index.trainBookingTitle')" :description="$t('index.trainBookingDescription')" :link="'/'" />
+                    <Card :title="$t('index.privateToursTitle')" :description="$t('index.privateToursDescription')" :link="'/'" />
+                    <Card :title="$t('index.vanServiceTitle')" :description="$t('index.vanServiceDescription')" :link="'/'" />
                 </div>
             </div>
         </section>
