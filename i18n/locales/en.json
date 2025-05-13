@@ -41,6 +41,8 @@
 		"privateToursDescription": "Explore Laos with our customized private tour packages.",
 		"vanServiceTitle": "Van Service",
 		"vanServiceDescription": "Book a private van from the station to your hotel or vice versa.",
+		"busBookingTitle": "Bus Booking",
+		"busBookingDescription": "Book a bus ticket from the city to city",
 		"learnMore": "Learn More"
 	},
 	"contact": {

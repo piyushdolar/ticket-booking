@@ -19,7 +19,7 @@
                 <p class="mt-2 text-lg text-gray-600">{{ $t('index.servicesSubtitle') }}</p>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
                     <Card :title="$t('index.trainBookingTitle')" :description="$t('index.trainBookingDescription')" :link="'/'" />
-                    <Card :title="$t('index.privateToursTitle')" :description="$t('index.privateToursDescription')" :link="'/'" />
+                    <Card :title="$t('index.busBookingTitle')" :description="$t('index.busBookingDescription')" :link="'/'" />
                     <Card :title="$t('index.vanServiceTitle')" :description="$t('index.vanServiceDescription')" :link="'/'" />
                 </div>
             </div>
