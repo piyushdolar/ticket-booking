@@ -20,7 +20,7 @@ jobs:
 
             - name: SSH into VPS and deploy
               run: |
-                  ssh -o StrictHostKeyChecking=no username@your-vps-ip << EOF
+                  ssh -o StrictHostKeyChecking=no root@69.62.82.55 << EOF
                     cd /var/www/ticket-bookings  # Change to your project directory on the VPS
                     git fetch origin
                     git reset --hard origin/main  # Reset to the latest commit on main
