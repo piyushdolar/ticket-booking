@@ -1,0 +1,29 @@
+// https://nuxt.com/docs/api/configuration/nuxt-config
+export default defineNuxtConfig({
+    css: ['~/assets/css/main.css'],
+
+    devtools: { enabled: true },
+
+    modules: [
+      '@nuxt/eslint',
+      '@nuxt/ui',
+      '@nuxt/icon',
+      '@nuxt/image',
+      '@pinia/nuxt',
+      '@nuxtjs/sitemap',
+      '@nuxtjs/eslint-module',
+      '@nuxtjs/robots',
+    ],
+
+    ui: {
+        // No custom icons property; remove to fix type error
+        fonts: false,
+    },
+
+    runtimeConfig: {
+        public: {
+            baseUrl: 'http://localhost:3000', // Update for production
+        },
+    },
+    compatibilityDate: '2025-05-16',
+})
