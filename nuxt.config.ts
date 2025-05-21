@@ -4,6 +4,14 @@ export default defineNuxtConfig({
 
   devtools: { enabled: true },
 
+  vite: {
+    server: {
+      fs: {
+        allow: ['..', './node_modules']
+      }
+    }
+  },
+
   modules: [
     '@nuxt/eslint',
     '@nuxt/ui',

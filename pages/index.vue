@@ -436,7 +436,7 @@
     </section>
 
     <!-- Newsletter Signup -->
-    <section class="mx-auto mt-14 mb-10 max-w-2xl">
+    <section class="mx-auto mb-10 mt-14 max-w-2xl">
       <UCard
         class="flex flex-col items-center border border-gray-100 bg-white p-8 text-center shadow-md dark:border-gray-800 dark:bg-gray-800"
       >
