@@ -10,7 +10,7 @@
                     <NuxtLink to="/" class="hover:text-blue-600 dark:hover:text-teal-400">Home</NuxtLink>
                 </li>
                 <li>
-                    <NuxtLink to="/about" class="hover:text-blue-600 dark:hover:text-teal-400">About</NuxtLink>
+                    <NuxtLink to="/about-us" class="hover:text-blue-600 dark:hover:text-teal-400">About Us</NuxtLink>
                 </li>
                 <li>
                     <NuxtLink to="/contact-us" class="hover:text-blue-600 dark:hover:text-teal-400"
