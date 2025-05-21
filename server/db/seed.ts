@@ -1,215 +1,552 @@
 // server/db/seed.ts
 import { db } from './index'
-import { stations, trainRoutes, trainClasses, busRoutes, busClasses, bookings, transportTickets } from './schema'
+import {
+  bookings,
+  busClasses,
+  busRoutes,
+  stations,
+  trainClasses,
+  trainRoutes,
+  transportTickets
+} from './schema'
 
 async function seed() {
-    // Clear all tables before seeding to avoid duplicate key errors
-    await db.delete(transportTickets)
-    await db.delete(bookings)
-    await db.delete(busClasses)
-    await db.delete(busRoutes)
-    await db.delete(trainClasses)
-    await db.delete(trainRoutes)
-    await db.delete(stations)
+  // Clear all tables before seeding to avoid duplicate key errors
+  await db.delete(transportTickets)
+  await db.delete(bookings)
+  await db.delete(busClasses)
+  await db.delete(busRoutes)
+  await db.delete(trainClasses)
+  await db.delete(trainRoutes)
+  await db.delete(stations)
 
-    // --- STATIONS ---
-    const stationData = [
-        { id: 1, name: 'Vientiane Railway Station', code: 'VTE', type: 'train', city: 'Vientiane', country: 'Laos' },
-        { id: 2, name: 'Vang Vieng Railway Station', code: 'VVG', type: 'train', city: 'Vang Vieng', country: 'Laos' },
-        { id: 3, name: 'Luang Prabang Railway Station', code: 'LPQ', type: 'train', city: 'Luang Prabang', country: 'Laos' },
-        { id: 4, name: 'Vientiane Southern Bus Terminal', code: 'VTE-BUS', type: 'bus', city: 'Vientiane', country: 'Laos' },
-        { id: 5, name: 'Vang Vieng Bus Terminal', code: 'VVG-BUS', type: 'bus', city: 'Vang Vieng', country: 'Laos' },
-        { id: 6, name: 'Luang Prabang Bus Terminal', code: 'LPQ-BUS', type: 'bus', city: 'Luang Prabang', country: 'Laos' },
-    ]
-    await db.insert(stations).values(stationData)
+  // --- STATIONS ---
+  const stationData = [
+    {
+      id: 1,
+      name: 'Vientiane Railway Station',
+      code: 'VTE',
+      type: 'train',
+      city: 'Vientiane',
+      country: 'Laos'
+    },
+    {
+      id: 2,
+      name: 'Vang Vieng Railway Station',
+      code: 'VVG',
+      type: 'train',
+      city: 'Vang Vieng',
+      country: 'Laos'
+    },
+    {
+      id: 3,
+      name: 'Luang Prabang Railway Station',
+      code: 'LPQ',
+      type: 'train',
+      city: 'Luang Prabang',
+      country: 'Laos'
+    },
+    {
+      id: 4,
+      name: 'Vientiane Southern Bus Terminal',
+      code: 'VTE-BUS',
+      type: 'bus',
+      city: 'Vientiane',
+      country: 'Laos'
+    },
+    {
+      id: 5,
+      name: 'Vang Vieng Bus Terminal',
+      code: 'VVG-BUS',
+      type: 'bus',
+      city: 'Vang Vieng',
+      country: 'Laos'
+    },
+    {
+      id: 6,
+      name: 'Luang Prabang Bus Terminal',
+      code: 'LPQ-BUS',
+      type: 'bus',
+      city: 'Luang Prabang',
+      country: 'Laos'
+    }
+  ]
+  await db.insert(stations).values(stationData)
 
-    // --- TRAIN ROUTES & CLASSES ---
-    // Helper for time conversion
-    const t = (s: string) => s.length === 5 ? s+':00' : s // '08:00' => '08:00:00'
-    let trainRouteId = 1
-    const trainRoutesData: Array<{id: number, fromStationId: number, toStationId: number, trainNumber: string, departureTime: string}> = []
-    const trainClassesData: Array<{trainRouteId: number, className: string, price: string, currency: string}> = []
-    // Vientiane <-> Vang Vieng
-    const vvRoutes: Array<{from: number, to: number, trains: Array<{num: string, time: string, classes: [string, number][]}>}> = [
-      // Vientiane to Vang Vieng
-      { from: 1, to: 2, trains: [
-        { num: 'D88', time: '08:00', classes: [['First Class', 18.9], ['Second Class', 13.9]] },
-        { num: 'K12', time: '08:40', classes: [['Soft Sleeper', 17.9], ['Hard Sead', 8.9]] },
-        { num: 'C92', time: '09:45', classes: [['First Class', 16.9], ['Second Class', 11.9]] },
-        { num: 'C82', time: '13:30', classes: [['Business Class', 27.9], ['First Class', 16.9], ['Second Class', 11.9]] },
-        { num: 'C84', time: '16:05', classes: [['First Class', 16.9], ['Second Class', 11.9]] },
-      ]},
-      // Vang Vieng to Vientiane
-      { from: 2, to: 1, trains: [
-        { num: 'C91', time: '13:46', classes: [['First Class', 16.9], ['Second Class', 11.9]] },
-        { num: 'D87', time: '14:58', classes: [['First Class', 18.9], ['Second Class', 13.9]] },
-        { num: 'K11', time: '18:58', classes: [['Soft Sleeper', 17.9], ['Hard Sead', 8.9]] },
-        { num: 'C83', time: '19:51', classes: [['First Class', 16.9], ['Second Class', 11.9]] },
-        { num: 'C81', time: '20:33', classes: [['Business Class', 27.9], ['First Class', 16.9], ['Second Class', 11.9]] },
-      ]},
-    ]
-    // Vientiane <-> Luang Prabang
-    const vlpRoutes: Array<{from: number, to: number, trains: Array<{num: string, time: string, classes: [string, number][]}>}> = [
-      // Vientiane to Luangprabang
-      { from: 1, to: 3, trains: [
-        { num: 'D88', time: '08:00', classes: [['First Class', 32.9], ['Second Class', 22.9]] },
-        { num: 'K12', time: '08:40', classes: [['Soft Sleeper', 30.9], ['Hard Sead', 14.9]] },
-        { num: 'C92', time: '09:45', classes: [['First Class', 27.9], ['Second Class', 18.9]] },
-        { num: 'C82', time: '13:30', classes: [['Business Class', 49.9], ['First Class', 27.9], ['Second Class', 18.9]] },
-        { num: 'C84', time: '16:05', classes: [['First Class', 27.9], ['Second Class', 18.9]] },
-      ]},
-      // Luangprabang to Vientiane
-      { from: 3, to: 1, trains: [
-        { num: 'C91', time: '12:50', classes: [['First Class', 27.9], ['Second Class', 18.9]] },
-        { num: 'D87', time: '14:58', classes: [['First Class', 32.9], ['Second Class', 22.9]] },
-        { num: 'K11', time: '17:38', classes: [['Soft Sleeper', 30.9], ['Hard Sead', 14.9]] },
-        { num: 'C83', time: '18:56', classes: [['First Class', 27.9], ['Second Class', 18.9]] },
-        { num: 'C81', time: '19:37', classes: [['Business Class', 49.9], ['First Class', 27.9], ['Second Class', 18.9]] },
-      ]},
-    ]
-    // Vang Vieng <-> Luangprabang
-    const vvlpRoutes: Array<{from: number, to: number, trains: Array<{num: string, time: string, classes: [string, number][]}>}> = [
-      // Vang Vieng to Luangprabang
-      { from: 2, to: 3, trains: [
-        { num: 'D88', time: '08:55', classes: [['First Class', 18.9], ['Second Class', 13.9]] },
-        { num: 'K12', time: '10:06', classes: [['Soft Sleeper', 17.9], ['Hard Sead', 8.9]] },
-        { num: 'C92', time: '10:45', classes: [['First Class', 16.9], ['Second Class', 11.9]] },
-        { num: 'C82', time: '14:29', classes: [['Business Class', 26.9], ['First Class', 16.9], ['Second Class', 11.9]] },
-        { num: 'C84', time: '17:22', classes: [['First Class', 16.9], ['Second Class', 11.9]] },
-      ]},
-      // Luangprabang to Vang Vieng
-      { from: 3, to: 2, trains: [
-        { num: 'C91', time: '12:50', classes: [['First Class', 16.9], ['Second Class', 11.9]] },
-        { num: 'D87', time: '14:58', classes: [['First Class', 18.9], ['Second Class', 13.9]] },
-        { num: 'K11', time: '17:38', classes: [['Soft Sleeper', 17.9], ['Hard Sead', 8.9]] },
-        { num: 'C83', time: '18:56', classes: [['First Class', 16.9], ['Second Class', 11.9]] },
-        { num: 'C81', time: '19:37', classes: [['Business Class', 26.9], ['First Class', 16.9], ['Second Class', 11.9]] },
-      ]},
-    ]
-    // Helper to push routes and classes
-    function addTrainRoutes(routeArr: Array<{from: number, to: number, trains: Array<{num: string, time: string, classes: [string, number][]}>}>) {
-      for (const dir of routeArr) {
-        for (const train of dir.trains) {
-          trainRoutesData.push({
-            id: trainRouteId,
-            fromStationId: dir.from,
-            toStationId: dir.to,
-            trainNumber: train.num,
-            departureTime: t(train.time)
-          })
-          for (const [className, price] of train.classes) {
-            trainClassesData.push({
-              trainRouteId,
-              className,
-              price: price.toString(),
-              currency: 'USD'
-            })
-          }
-          trainRouteId++
+  // --- TRAIN ROUTES & CLASSES ---
+  // Helper for time conversion
+  const t = (s: string) => (s.length === 5 ? s + ':00' : s) // '08:00' => '08:00:00'
+  let trainRouteId = 1
+  const trainRoutesData: Array<{
+    id: number
+    fromStationId: number
+    toStationId: number
+    trainNumber: string
+    departureTime: string
+  }> = []
+  const trainClassesData: Array<{
+    trainRouteId: number
+    className: string
+    price: string
+    currency: string
+  }> = []
+  // Vientiane <-> Vang Vieng
+  const vvRoutes: Array<{
+    from: number
+    to: number
+    trains: Array<{ num: string; time: string; classes: [string, number][] }>
+  }> = [
+    // Vientiane to Vang Vieng
+    {
+      from: 1,
+      to: 2,
+      trains: [
+        {
+          num: 'D88',
+          time: '08:00',
+          classes: [
+            ['First Class', 18.9],
+            ['Second Class', 13.9]
+          ]
+        },
+        {
+          num: 'K12',
+          time: '08:40',
+          classes: [
+            ['Soft Sleeper', 17.9],
+            ['Hard Sead', 8.9]
+          ]
+        },
+        {
+          num: 'C92',
+          time: '09:45',
+          classes: [
+            ['First Class', 16.9],
+            ['Second Class', 11.9]
+          ]
+        },
+        {
+          num: 'C82',
+          time: '13:30',
+          classes: [
+            ['Business Class', 27.9],
+            ['First Class', 16.9],
+            ['Second Class', 11.9]
+          ]
+        },
+        {
+          num: 'C84',
+          time: '16:05',
+          classes: [
+            ['First Class', 16.9],
+            ['Second Class', 11.9]
+          ]
         }
+      ]
+    },
+    // Vang Vieng to Vientiane
+    {
+      from: 2,
+      to: 1,
+      trains: [
+        {
+          num: 'C91',
+          time: '13:46',
+          classes: [
+            ['First Class', 16.9],
+            ['Second Class', 11.9]
+          ]
+        },
+        {
+          num: 'D87',
+          time: '14:58',
+          classes: [
+            ['First Class', 18.9],
+            ['Second Class', 13.9]
+          ]
+        },
+        {
+          num: 'K11',
+          time: '18:58',
+          classes: [
+            ['Soft Sleeper', 17.9],
+            ['Hard Sead', 8.9]
+          ]
+        },
+        {
+          num: 'C83',
+          time: '19:51',
+          classes: [
+            ['First Class', 16.9],
+            ['Second Class', 11.9]
+          ]
+        },
+        {
+          num: 'C81',
+          time: '20:33',
+          classes: [
+            ['Business Class', 27.9],
+            ['First Class', 16.9],
+            ['Second Class', 11.9]
+          ]
+        }
+      ]
+    }
+  ]
+  // Vientiane <-> Luang Prabang
+  const vlpRoutes: Array<{
+    from: number
+    to: number
+    trains: Array<{ num: string; time: string; classes: [string, number][] }>
+  }> = [
+    // Vientiane to Luangprabang
+    {
+      from: 1,
+      to: 3,
+      trains: [
+        {
+          num: 'D88',
+          time: '08:00',
+          classes: [
+            ['First Class', 32.9],
+            ['Second Class', 22.9]
+          ]
+        },
+        {
+          num: 'K12',
+          time: '08:40',
+          classes: [
+            ['Soft Sleeper', 30.9],
+            ['Hard Sead', 14.9]
+          ]
+        },
+        {
+          num: 'C92',
+          time: '09:45',
+          classes: [
+            ['First Class', 27.9],
+            ['Second Class', 18.9]
+          ]
+        },
+        {
+          num: 'C82',
+          time: '13:30',
+          classes: [
+            ['Business Class', 49.9],
+            ['First Class', 27.9],
+            ['Second Class', 18.9]
+          ]
+        },
+        {
+          num: 'C84',
+          time: '16:05',
+          classes: [
+            ['First Class', 27.9],
+            ['Second Class', 18.9]
+          ]
+        }
+      ]
+    },
+    // Luangprabang to Vientiane
+    {
+      from: 3,
+      to: 1,
+      trains: [
+        {
+          num: 'C91',
+          time: '12:50',
+          classes: [
+            ['First Class', 27.9],
+            ['Second Class', 18.9]
+          ]
+        },
+        {
+          num: 'D87',
+          time: '14:58',
+          classes: [
+            ['First Class', 32.9],
+            ['Second Class', 22.9]
+          ]
+        },
+        {
+          num: 'K11',
+          time: '17:38',
+          classes: [
+            ['Soft Sleeper', 30.9],
+            ['Hard Sead', 14.9]
+          ]
+        },
+        {
+          num: 'C83',
+          time: '18:56',
+          classes: [
+            ['First Class', 27.9],
+            ['Second Class', 18.9]
+          ]
+        },
+        {
+          num: 'C81',
+          time: '19:37',
+          classes: [
+            ['Business Class', 49.9],
+            ['First Class', 27.9],
+            ['Second Class', 18.9]
+          ]
+        }
+      ]
+    }
+  ]
+  // Vang Vieng <-> Luangprabang
+  const vvlpRoutes: Array<{
+    from: number
+    to: number
+    trains: Array<{ num: string; time: string; classes: [string, number][] }>
+  }> = [
+    // Vang Vieng to Luangprabang
+    {
+      from: 2,
+      to: 3,
+      trains: [
+        {
+          num: 'D88',
+          time: '08:55',
+          classes: [
+            ['First Class', 18.9],
+            ['Second Class', 13.9]
+          ]
+        },
+        {
+          num: 'K12',
+          time: '10:06',
+          classes: [
+            ['Soft Sleeper', 17.9],
+            ['Hard Sead', 8.9]
+          ]
+        },
+        {
+          num: 'C92',
+          time: '10:45',
+          classes: [
+            ['First Class', 16.9],
+            ['Second Class', 11.9]
+          ]
+        },
+        {
+          num: 'C82',
+          time: '14:29',
+          classes: [
+            ['Business Class', 26.9],
+            ['First Class', 16.9],
+            ['Second Class', 11.9]
+          ]
+        },
+        {
+          num: 'C84',
+          time: '17:22',
+          classes: [
+            ['First Class', 16.9],
+            ['Second Class', 11.9]
+          ]
+        }
+      ]
+    },
+    // Luangprabang to Vang Vieng
+    {
+      from: 3,
+      to: 2,
+      trains: [
+        {
+          num: 'C91',
+          time: '12:50',
+          classes: [
+            ['First Class', 16.9],
+            ['Second Class', 11.9]
+          ]
+        },
+        {
+          num: 'D87',
+          time: '14:58',
+          classes: [
+            ['First Class', 18.9],
+            ['Second Class', 13.9]
+          ]
+        },
+        {
+          num: 'K11',
+          time: '17:38',
+          classes: [
+            ['Soft Sleeper', 17.9],
+            ['Hard Sead', 8.9]
+          ]
+        },
+        {
+          num: 'C83',
+          time: '18:56',
+          classes: [
+            ['First Class', 16.9],
+            ['Second Class', 11.9]
+          ]
+        },
+        {
+          num: 'C81',
+          time: '19:37',
+          classes: [
+            ['Business Class', 26.9],
+            ['First Class', 16.9],
+            ['Second Class', 11.9]
+          ]
+        }
+      ]
+    }
+  ]
+  // Helper to push routes and classes
+  function addTrainRoutes(
+    routeArr: Array<{
+      from: number
+      to: number
+      trains: Array<{ num: string; time: string; classes: [string, number][] }>
+    }>
+  ) {
+    for (const dir of routeArr) {
+      for (const train of dir.trains) {
+        trainRoutesData.push({
+          id: trainRouteId,
+          fromStationId: dir.from,
+          toStationId: dir.to,
+          trainNumber: train.num,
+          departureTime: t(train.time)
+        })
+        for (const [className, price] of train.classes) {
+          trainClassesData.push({
+            trainRouteId,
+            className,
+            price: price.toString(),
+            currency: 'USD'
+          })
+        }
+        trainRouteId++
       }
     }
-    addTrainRoutes(vvRoutes)
-    addTrainRoutes(vlpRoutes)
-    addTrainRoutes(vvlpRoutes)
-    await db.insert(trainRoutes).values(trainRoutesData)
-    await db.insert(trainClasses).values(trainClassesData)
+  }
+  addTrainRoutes(vvRoutes)
+  addTrainRoutes(vlpRoutes)
+  addTrainRoutes(vvlpRoutes)
+  await db.insert(trainRoutes).values(trainRoutesData)
+  await db.insert(trainClasses).values(trainClassesData)
 
-    // --- BUS ROUTES ---
-    const busRouteData = [
-        { id: 1, fromStationId: 4, toStationId: 5, busNumber: 'B101', departureTime: '09:00:00' },
-        { id: 2, fromStationId: 4, toStationId: 6, busNumber: 'B202', departureTime: '13:30:00' },
-        { id: 3, fromStationId: 5, toStationId: 6, busNumber: 'B303', departureTime: '16:00:00' },
-    ]
-    await db.insert(busRoutes).values(busRouteData)
-
-    // --- BUS CLASSES ---
-    const busClassData = [
-        { busRouteId: 1, className: 'VIP', price: '14.0', currency: 'USD' },
-        { busRouteId: 1, className: 'Standard', price: '9.0', currency: 'USD' },
-        { busRouteId: 2, className: 'VIP', price: '20.0', currency: 'USD' },
-        { busRouteId: 2, className: 'Standard', price: '13.0', currency: 'USD' },
-        { busRouteId: 3, className: 'Standard', price: '8.0', currency: 'USD' },
-    ]
-    await db.insert(busClasses).values(busClassData)
-
-    // --- BOOKINGS ---
-    const bookingsData = [
-        {
-            id: 1,
-            bookingRef: 'BK1001',
-            email: 'somsanouk.savang@laotravels.com',
-            type: 'train',
-            status: 'confirmed',
-            guestToken: 'guest-token-abc',
-            details: { note: 'Business trip' },
-            createdAt: new Date('2025-06-01T08:00:00Z'),
-            updatedAt: new Date('2025-06-01T08:00:00Z'),
-        },
-        {
-            id: 2,
-            bookingRef: 'BK1002',
-            email: 'mali.phimmasone@gmail.com',
-            type: 'bus',
-            status: 'pending',
-            guestToken: 'guest-token-def',
-            details: { note: 'Holiday with friends' },
-            createdAt: new Date('2025-06-02T09:00:00Z'),
-            updatedAt: new Date('2025-06-02T09:00:00Z'),
-        },
-    ]
-    await db.insert(bookings).values(bookingsData)
-
-    // --- TRANSPORT TICKETS ---
-    const ticketData = [
-        // Train booking for Somsanouk
-        {
-            bookingId: 1,
-            fromLocation: 'Vientiane',
-            toLocation: 'Vang Vieng',
-            travelDate: '2025-06-10',
-            travelTime: '07:30:00',
-            price: '22.0',
-            seatNumber: '1A',
-            passengerName: 'Somsanouk Savang',
-            passengerCount: 1,
-            createdAt: new Date('2025-06-01T08:00:00Z'),
-            updatedAt: new Date('2025-06-01T08:00:00Z'),
-        },
-        // Bus booking for Mali and friend
-        {
-            bookingId: 2,
-            fromLocation: 'Vientiane',
-            toLocation: 'Luang Prabang',
-            travelDate: '2025-06-15',
-            travelTime: '13:30:00',
-            price: '20.0',
-            seatNumber: '3B',
-            passengerName: 'Mali Phimmasone',
-            passengerCount: 1,
-            createdAt: new Date('2025-06-02T09:00:00Z'),
-            updatedAt: new Date('2025-06-02T09:00:00Z'),
-        },
-        {
-            bookingId: 2,
-            fromLocation: 'Vientiane',
-            toLocation: 'Luang Prabang',
-            travelDate: '2025-06-15',
-            travelTime: '13:30:00',
-            price: '20.0',
-            seatNumber: '3C',
-            passengerName: 'Khamla Souvannavong',
-            passengerCount: 1,
-            createdAt: new Date('2025-06-02T09:00:00Z'),
-            updatedAt: new Date('2025-06-02T09:00:00Z'),
-        },
-    ]
-    for (const ticket of ticketData) {
-        await db.insert(transportTickets).values(ticket)
+  // --- BUS ROUTES ---
+  const busRouteData = [
+    {
+      id: 1,
+      fromStationId: 4,
+      toStationId: 5,
+      busNumber: 'B101',
+      departureTime: '09:00:00'
+    },
+    {
+      id: 2,
+      fromStationId: 4,
+      toStationId: 6,
+      busNumber: 'B202',
+      departureTime: '13:30:00'
+    },
+    {
+      id: 3,
+      fromStationId: 5,
+      toStationId: 6,
+      busNumber: 'B303',
+      departureTime: '16:00:00'
     }
+  ]
+  await db.insert(busRoutes).values(busRouteData)
 
-    console.log('✅ Seeded station, route, class, and booking/ticket data.')
-    process.exit(0)
+  // --- BUS CLASSES ---
+  const busClassData = [
+    { busRouteId: 1, className: 'VIP', price: '14.0', currency: 'USD' },
+    { busRouteId: 1, className: 'Standard', price: '9.0', currency: 'USD' },
+    { busRouteId: 2, className: 'VIP', price: '20.0', currency: 'USD' },
+    { busRouteId: 2, className: 'Standard', price: '13.0', currency: 'USD' },
+    { busRouteId: 3, className: 'Standard', price: '8.0', currency: 'USD' }
+  ]
+  await db.insert(busClasses).values(busClassData)
+
+  // --- BOOKINGS ---
+  const bookingsData = [
+    {
+      id: 1,
+      bookingRef: 'BK1001',
+      email: 'somsanouk.savang@laotravels.com',
+      type: 'train',
+      status: 'confirmed',
+      guestToken: 'guest-token-abc',
+      details: { note: 'Business trip' },
+      createdAt: new Date('2025-06-01T08:00:00Z'),
+      updatedAt: new Date('2025-06-01T08:00:00Z')
+    },
+    {
+      id: 2,
+      bookingRef: 'BK1002',
+      email: 'mali.phimmasone@gmail.com',
+      type: 'bus',
+      status: 'pending',
+      guestToken: 'guest-token-def',
+      details: { note: 'Holiday with friends' },
+      createdAt: new Date('2025-06-02T09:00:00Z'),
+      updatedAt: new Date('2025-06-02T09:00:00Z')
+    }
+  ]
+  await db.insert(bookings).values(bookingsData)
+
+  // --- TRANSPORT TICKETS ---
+  const ticketData = [
+    // Train booking for Somsanouk
+    {
+      bookingId: 1,
+      fromLocation: 'Vientiane',
+      toLocation: 'Vang Vieng',
+      travelDate: '2025-06-10',
+      travelTime: '07:30:00',
+      price: '22.0',
+      seatNumber: '1A',
+      passengerName: 'Somsanouk Savang',
+      passengerCount: 1,
+      createdAt: new Date('2025-06-01T08:00:00Z'),
+      updatedAt: new Date('2025-06-01T08:00:00Z')
+    },
+    // Bus booking for Mali and friend
+    {
+      bookingId: 2,
+      fromLocation: 'Vientiane',
+      toLocation: 'Luang Prabang',
+      travelDate: '2025-06-15',
+      travelTime: '13:30:00',
+      price: '20.0',
+      seatNumber: '3B',
+      passengerName: 'Mali Phimmasone',
+      passengerCount: 1,
+      createdAt: new Date('2025-06-02T09:00:00Z'),
+      updatedAt: new Date('2025-06-02T09:00:00Z')
+    },
+    {
+      bookingId: 2,
+      fromLocation: 'Vientiane',
+      toLocation: 'Luang Prabang',
+      travelDate: '2025-06-15',
+      travelTime: '13:30:00',
+      price: '20.0',
+      seatNumber: '3C',
+      passengerName: 'Khamla Souvannavong',
+      passengerCount: 1,
+      createdAt: new Date('2025-06-02T09:00:00Z'),
+      updatedAt: new Date('2025-06-02T09:00:00Z')
+    }
+  ]
+  for (const ticket of ticketData) {
+    await db.insert(transportTickets).values(ticket)
+  }
+
+  console.log('✅ Seeded station, route, class, and booking/ticket data.')
+  process.exit(0)
 }
 
 seed()

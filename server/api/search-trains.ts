@@ -1,7 +1,7 @@
+import { and, asc, eq } from 'drizzle-orm'
 import { defineEventHandler, getQuery } from 'h3'
 import { db } from '~/server/db/index'
-import { eq, and, asc } from 'drizzle-orm'
-import { stations, trainRoutes, trainClasses } from '~/server/db/schema'
+import { stations, trainClasses, trainRoutes } from '~/server/db/schema'
 
 export default defineEventHandler(async (event) => {
   const { from, to } = getQuery(event)
@@ -10,8 +10,12 @@ export default defineEventHandler(async (event) => {
   }
 
   // Find station IDs
-  const fromStation = await db.query.stations.findFirst({ where: eq(stations.name, from as string) })
-  const toStation = await db.query.stations.findFirst({ where: eq(stations.name, to as string) })
+  const fromStation = await db.query.stations.findFirst({
+    where: eq(stations.name, from as string)
+  })
+  const toStation = await db.query.stations.findFirst({
+    where: eq(stations.name, to as string)
+  })
   if (!fromStation || !toStation) {
     return { error: 'Invalid station(s).' }
   }
@@ -28,7 +32,9 @@ export default defineEventHandler(async (event) => {
   // For each route, get classes
   const results = []
   for (const route of routes) {
-    const classes = await db.query.trainClasses.findMany({ where: eq(trainClasses.trainRouteId, route.id) })
+    const classes = await db.query.trainClasses.findMany({
+      where: eq(trainClasses.trainRouteId, route.id)
+    })
     results.push({
       trainNumber: route.trainNumber,
       departureTime: route.departureTime,
