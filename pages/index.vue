@@ -32,12 +32,13 @@
         active-tab-class="bg-blue-100 dark:bg-teal-900 text-blue-700 dark:text-teal-400 rounded-xl shadow"
         inactive-tab-class="text-gray-500 dark:text-gray-300"
       >
+        <!-- Train department -->
         <template #train>
           <form
             class="rounded-2xl border border-gray-100 p-8 dark:border-gray-800 dark:bg-gray-800"
             @submit.prevent="search('train')"
           >
-            <div class="flex flex-col gap-4 md:flex-row">
+            <div class="flex flex-col gap-4 md:flex-row md:items-end">
               <div class="flex-1">
                 <label
                   class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200"
@@ -46,13 +47,29 @@
                 </label>
                 <USelectMenu
                   v-model="trainFrom"
-                  :items="trainFromOptions"
+                  value-key="code"
+                  :items="trainStationOptions"
                   placeholder="Select station"
                   size="md"
-                  class="w-full"
+                  class="w-42"
                   icon="i-lucide-map-pin"
-                />
+                >
+                  <template #item="{ item }">
+                    <div class="text-wrap whitespace-normal">
+                      {{ item.label }}
+                    </div>
+                  </template>
+                </USelectMenu>
               </div>
+              <UButton
+                icon="i-lucide-arrow-left-right"
+                color="gray"
+                variant="soft"
+                size="md"
+                type="button"
+                aria-label="Swap stations"
+                @click="swapTrainStations"
+              />
               <div class="flex-1">
                 <label
                   class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200"
@@ -61,12 +78,20 @@
                 </label>
                 <USelectMenu
                   v-model="trainTo"
+                  value-key="code"
                   :items="trainToOptions"
                   placeholder="Select station"
                   size="md"
-                  class="w-full"
+                  class="w-42"
                   icon="i-lucide-map-pin"
-                />
+                  :disabled="!trainFrom"
+                >
+                  <template #item="{ item }">
+                    <div class="text-wrap whitespace-normal">
+                      {{ item.label }}
+                    </div>
+                  </template>
+                </USelectMenu>
               </div>
               <div class="flex-1">
                 <label
@@ -74,12 +99,14 @@
                 >
                   Date
                 </label>
-                <UInput
+                <DatePicker
                   v-model="trainDate"
-                  type="date"
-                  size="md"
-                  class="w-full"
-                  icon="i-lucide-calendar"
+                  button-color="neutral"
+                  button-variant="subtle"
+                  button-icon="i-lucide-calendar"
+                  button-class="w-42"
+                  placeholder="Select a date"
+                  :min="today"
                 />
               </div>
             </div>
@@ -89,12 +116,14 @@
                 color="primary"
                 size="xl"
                 icon="i-lucide-search"
-                :disabled="!trainFrom || !trainTo || !trainDate"
+                :disabled="validateRequired(trainFrom, trainTo, trainDate)"
                 class="rounded-full px-10 py-3 font-bold shadow-lg transition-transform duration-200 hover:scale-105"
               >
                 Search Train Tickets
               </UButton>
             </div>
+
+            <!-- Train Results -->
             <div class="mt-8">
               <UCard v-if="trainLoading" class="py-8 text-center">
                 <UIcon
@@ -110,7 +139,7 @@
                 {{ trainError }}
               </UCard>
               <UCard
-                v-else-if="trainResults && trainResults.length === 0"
+                v-else-if="trainResults !== null && trainResults.length === 0"
                 class="py-8 text-center text-gray-500 dark:text-gray-400"
               >
                 No trains available for this route and date.
@@ -122,7 +151,7 @@
                 <UCard
                   v-for="train in trainResults"
                   :key="train.trainNumber + train.departureTime"
-                  class="border border-blue-100 bg-white shadow-md dark:border-teal-900 dark:bg-gray-900"
+                  class="border border-blue-100 bg-white dark:border-teal-900 dark:bg-gray-900"
                 >
                   <div
                     class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between"
@@ -150,7 +179,8 @@
                     <div
                       v-for="cls in train.classes"
                       :key="cls.className"
-                      class="flex min-w-[120px] flex-col items-center rounded-lg bg-blue-50 px-4 py-2 dark:bg-teal-950"
+                      class="flex min-w-[120px] cursor-pointer flex-col items-center rounded-lg bg-blue-50 px-4 py-2 dark:bg-teal-950"
+                      @click="selectTrain(train, cls)"
                     >
                       <span
                         class="font-semibold text-blue-700 dark:text-teal-400"
@@ -168,16 +198,51 @@
                     </div>
                   </div>
                 </UCard>
+                <!-- Selected train summary -->
+                <UCard
+                  v-if="selectedTrain"
+                  id="selected-train-summary"
+                  class="border-primary mt-4 border-2"
+                >
+                  <div class="flex flex-col gap-2">
+                    <div>
+                      <span class="font-bold">Train:</span>
+                      {{ selectedTrain.trainNumber }}
+                    </div>
+                    <div>
+                      <span class="font-bold">Departure:</span>
+                      {{ selectedTrain.departureTime }}
+                    </div>
+                    <div>
+                      <span class="font-bold">Class:</span>
+                      <span class="ml-2">
+                        {{ selectedTrain.selectedClass.className }} (${{
+                          selectedTrain.selectedClass.price
+                        }})
+                        {{ selectedTrain.selectedClass.currency }}
+                      </span>
+                    </div>
+                    <UButton
+                      color="primary"
+                      class="mt-2"
+                      @click="goToTicketDetails"
+                    >
+                      Book This Train
+                    </UButton>
+                  </div>
+                </UCard>
               </div>
             </div>
           </form>
         </template>
+
+        <!-- BUS Department -->
         <template #bus>
           <form
             class="rounded-2xl border border-gray-100 bg-white p-8 dark:border-gray-800 dark:bg-gray-800"
             @submit.prevent="search('bus')"
           >
-            <div class="flex flex-col gap-4 md:flex-row">
+            <div class="flex flex-col gap-4 md:flex-row md:items-end">
               <div class="flex-1">
                 <label
                   class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200"
@@ -186,13 +251,29 @@
                 </label>
                 <USelectMenu
                   v-model="busFrom"
-                  :items="busFromOptions"
+                  value-key="code"
+                  :items="busStationOptions"
                   placeholder="Select station"
                   size="md"
-                  class="w-full"
+                  class="w-42"
                   icon="i-lucide-map-pin"
-                />
+                >
+                  <template #item="{ item }">
+                    <div class="text-wrap whitespace-normal">
+                      {{ item.label }}
+                    </div>
+                  </template>
+                </USelectMenu>
               </div>
+              <UButton
+                icon="i-lucide-arrow-left-right"
+                color="gray"
+                variant="soft"
+                size="md"
+                type="button"
+                aria-label="Swap stations"
+                @click="swapBusStations"
+              />
               <div class="flex-1">
                 <label
                   class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200"
@@ -201,12 +282,20 @@
                 </label>
                 <USelectMenu
                   v-model="busTo"
+                  value-key="code"
                   :items="busToOptions"
                   placeholder="Select station"
                   size="md"
-                  class="w-full"
+                  class="w-42"
                   icon="i-lucide-map-pin"
-                />
+                  :disabled="!busFrom"
+                >
+                  <template #item="{ item }">
+                    <div class="text-wrap whitespace-normal">
+                      {{ item.label }}
+                    </div>
+                  </template>
+                </USelectMenu>
               </div>
               <div class="flex-1">
                 <label
@@ -214,12 +303,14 @@
                 >
                   Date
                 </label>
-                <UInput
+                <DatePicker
                   v-model="busDate"
-                  type="date"
-                  size="md"
-                  class="w-full"
-                  icon="i-lucide-calendar"
+                  button-color="neutral"
+                  button-variant="subtle"
+                  button-icon="i-lucide-calendar"
+                  button-class="w-42"
+                  placeholder="Select a date"
+                  :min="today"
                 />
               </div>
             </div>
@@ -229,12 +320,14 @@
                 color="primary"
                 size="xl"
                 icon="i-lucide-search"
-                :disabled="!busFrom || !busTo || !busDate"
+                :disabled="validateRequired(busFrom, busTo, busDate)"
                 class="rounded-full px-10 py-3 font-bold shadow-lg transition-transform duration-200 hover:scale-105"
               >
                 Search Bus Tickets
               </UButton>
             </div>
+
+            <!-- Bus Results -->
             <div class="mt-8">
               <UCard v-if="busLoading" class="py-8 text-center">
                 <UIcon
@@ -247,7 +340,7 @@
                 {{ busError }}
               </UCard>
               <UCard
-                v-else-if="busResults && busResults.length === 0"
+                v-else-if="busResults !== null && busResults.length === 0"
                 class="py-8 text-center text-gray-500 dark:text-gray-400"
               >
                 No buses available for this route and date.
@@ -259,7 +352,8 @@
                 <UCard
                   v-for="bus in busResults"
                   :key="bus.busNumber + bus.departureTime"
-                  class="border border-blue-100 bg-white shadow-md dark:border-teal-900 dark:bg-gray-900"
+                  class="cursor-pointer border border-blue-100 bg-white dark:border-teal-900 dark:bg-gray-900"
+                  @click="selectBus(bus)"
                 >
                   <div
                     class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between"
@@ -302,6 +396,33 @@
                     </div>
                   </div>
                 </UCard>
+                <!-- Selected bus summary -->
+                <UCard v-if="selectedBus" class="border-primary mt-4 border-2">
+                  <div class="flex flex-col gap-2">
+                    <div>
+                      <span class="font-bold">Bus:</span>
+                      {{ selectedBus.busNumber }}
+                    </div>
+                    <div>
+                      <span class="font-bold">Departure:</span>
+                      {{ selectedBus.departureTime }}
+                    </div>
+                    <div>
+                      <span class="font-bold">Classes:</span>
+                      <span
+                        v-for="cls in selectedBus.classes"
+                        :key="cls.className"
+                        class="ml-2"
+                      >
+                        {{ cls.className }} (${{ cls.price }}
+                        {{ cls.currency }})
+                      </span>
+                    </div>
+                    <UButton color="primary" class="mt-2">
+                      Book This Bus
+                    </UButton>
+                  </div>
+                </UCard>
               </div>
             </div>
           </form>
@@ -319,7 +440,7 @@
           v-for="item in tickets"
           :key="item.id"
           :ticket="item"
-          class="rounded-2xl border border-gray-100 bg-white shadow-lg transition-transform duration-200 hover:scale-105 dark:border-gray-800 dark:bg-gray-900"
+          class="rounded-2xl border border-gray-100 bg-white shadow-md transition-transform duration-200 hover:scale-105 dark:border-gray-800 dark:bg-gray-900"
         />
       </div>
     </section>
@@ -436,7 +557,7 @@
     </section>
 
     <!-- Newsletter Signup -->
-    <section class="mx-auto mb-10 mt-14 max-w-2xl">
+    <section class="mx-auto mt-14 mb-10 max-w-2xl">
       <UCard
         class="flex flex-col items-center border border-gray-100 bg-white p-8 text-center shadow-md dark:border-gray-800 dark:bg-gray-800"
       >
@@ -474,127 +595,15 @@
 </template>
 
 <script setup lang="ts">
+  import { useFetch } from '#app'
   import { UAccordion, UButton, UCard, UIcon, UInput, UTabs } from '#components'
+  import { getLocalTimeZone, today as intlToday } from '@internationalized/date'
   import { computed, onMounted, ref } from 'vue'
+  import { useRouter } from 'vue-router'
+  import DatePicker from '~/components/DatePicker.vue'
   import TicketCard from '~/components/TicketCard.vue'
   import { useStationsStore } from '~/stores/stations'
   import { useTicketsStore } from '~/stores/tickets'
-
-  const stationsStore = useStationsStore()
-  onMounted(() => stationsStore.fetchStations())
-
-  const trainFrom = ref('')
-  const trainTo = ref('')
-  const busFrom = ref('')
-  const busTo = ref('')
-
-  const trainFromOptions = computed(() =>
-    stationsStore.trainStationOptions(trainTo.value)
-  )
-  const trainToOptions = computed(() =>
-    stationsStore.trainStationOptions(trainFrom.value)
-  )
-  const busFromOptions = computed(() =>
-    stationsStore.busStationOptions(busTo.value)
-  )
-  const busToOptions = computed(() =>
-    stationsStore.busStationOptions(busFrom.value)
-  )
-
-  const ticketsStore = useTicketsStore()
-  const tickets = computed(() => ticketsStore.tickets)
-
-  const trainDate = ref('')
-  const busDate = ref('')
-
-  // Train search result type
-  interface TrainClassResult {
-    className: string
-    price: string
-    currency: string
-  }
-  interface TrainResult {
-    trainNumber: string
-    departureTime: string
-    classes: TrainClassResult[]
-  }
-  const trainResults = ref<TrainResult[] | null>(null)
-  const trainLoading = ref(false)
-  const trainError = ref<string | null>(null)
-
-  // Bus search result type
-  interface BusClassResult {
-    className: string
-    price: string
-    currency: string
-  }
-  interface BusResult {
-    busNumber: string
-    departureTime: string
-    classes: BusClassResult[]
-  }
-  const busResults = ref<BusResult[] | null>(null)
-  const busLoading = ref(false)
-  const busError = ref<string | null>(null)
-
-  function validateSelection(from: string, to: string) {
-    return from && to && from === to
-  }
-
-  async function search(type: string) {
-    if (type === 'train') {
-      if (validateSelection(trainFrom.value, trainTo.value)) {
-        trainError.value =
-          'Departure and destination stations must be different.'
-        return
-      }
-      trainLoading.value = true
-      trainError.value = null
-      trainResults.value = null
-      try {
-        const res = await fetch(
-          `/api/search-trains?from=${encodeURIComponent(trainFrom.value)}&to=${encodeURIComponent(trainTo.value)}&date=${encodeURIComponent(trainDate.value)}`
-        )
-        const data = await res.json()
-        if (data.error) {
-          trainError.value = data.error
-        } else if (!data.results || data.results.length === 0) {
-          trainResults.value = []
-        } else {
-          trainResults.value = data.results
-        }
-      } catch (err) {
-        trainError.value = 'Failed to fetch train data.'
-      } finally {
-        trainLoading.value = false
-      }
-    } else if (type === 'bus') {
-      if (validateSelection(busFrom.value, busTo.value)) {
-        busError.value = 'Departure and destination stations must be different.'
-        return
-      }
-      busLoading.value = true
-      busError.value = null
-      busResults.value = null
-      try {
-        const res = await fetch(
-          `/api/search-buses?from=${encodeURIComponent(busFrom.value)}&to=${encodeURIComponent(busTo.value)}&date=${encodeURIComponent(busDate.value)}`
-        )
-        const data = await res.json()
-        if (data.error) {
-          busError.value = data.error
-        } else if (!data.results || data.results.length === 0) {
-          busResults.value = []
-        } else {
-          busResults.value = data.results
-        }
-      } catch (err) {
-        busError.value = 'Failed to fetch bus data.'
-      } finally {
-        busLoading.value = false
-      }
-    }
-  }
 
   const faqItems = [
     {
@@ -615,6 +624,167 @@
         'All payments are processed securely with industry-standard encryption.'
     }
   ]
+
+  onMounted(() => stationsStore.fetchStations())
+
+  const stationsStore = useStationsStore()
+  const router = useRouter()
+
+  // Train form
+  const trainFrom = ref('VTE')
+  const trainTo = ref('LPQ')
+  // Bus form
+  const busFrom = ref('')
+  const busTo = ref('')
+
+  const today = computed(() => intlToday(getLocalTimeZone()))
+
+  // Train
+  const trainResults = ref(null) // was []
+  const trainError = ref(null)
+  const trainLoading = ref(false)
+  const trainDate = today //ref(null)
+  const tickets = useTicketsStore().tickets
+
+  // Bus
+  const busResults = ref(null) // was []
+  const busError = ref(null)
+  const busLoading = ref(false)
+  const busDate = ref(null)
+
+  // Selected train/bus for booking
+  const selectedTrain = ref(null)
+  const selectedBus = ref(null)
+
+  // Unified station options for train
+  const trainStationOptions = computed(() =>
+    stationsStore.trainStationOptions()
+  )
+  // Unified station options for bus
+  const busStationOptions = computed(() => stationsStore.busStationOptions())
+
+  // Filtered options for "to" dropdowns (exclude selected "from")
+  const trainToOptions = computed(() =>
+    trainStationOptions.value.filter((station) => {
+      return station.code !== trainFrom.value
+    })
+  )
+
+  const busToOptions = computed(() =>
+    busStationOptions.value.filter(
+      (opt) => opt.code && opt.code !== busFrom.value
+    )
+  )
+
+  function validateRequired(from: string, to: string, date: string) {
+    return !from || !to || !date
+  }
+
+  function swapTrainStations() {
+    const temp = trainFrom.value
+    trainFrom.value = trainTo.value
+    trainTo.value = temp
+  }
+
+  function swapBusStations() {
+    const temp = busFrom.value
+    busFrom.value = busTo.value
+    busTo.value = temp
+  }
+
+  // Search function for both train and bus
+  async function search(type: 'train' | 'bus') {
+    if (type === 'train') {
+      trainLoading.value = true
+      trainError.value = null
+      trainResults.value = null
+      selectedTrain.value = null
+      try {
+        const { data, error } = await useFetch('/api/search-trains', {
+          method: 'GET',
+          params: {
+            from:
+              trainStationOptions.value
+                .find((s) => s.code === trainFrom.value)
+                ?.label.split(' (')[0] || trainFrom.value,
+            to:
+              trainToOptions.value
+                .find((s) => s.code === trainTo.value)
+                ?.label.split(' (')[0] || trainTo.value
+          }
+        })
+        if (error.value) throw new Error(error.value.message)
+        trainResults.value = data.value?.results || []
+      } catch (err) {
+        trainError.value = err instanceof Error ? err.message : String(err)
+      } finally {
+        trainLoading.value = false
+      }
+    } else if (type === 'bus') {
+      busLoading.value = true
+      busError.value = null
+      busResults.value = null
+      selectedBus.value = null
+      try {
+        // You need to implement /api/search-buses endpoint similarly to search-trains
+        const { data, error } = await useFetch('/api/search-buses', {
+          method: 'GET',
+          params: {
+            from:
+              busStationOptions.value
+                .find((s) => s.code === busFrom.value)
+                ?.label.split(' (')[0] || busFrom.value,
+            to:
+              busToOptions.value
+                .find((s) => s.code === busTo.value)
+                ?.label.split(' (')[0] || busTo.value
+          }
+        })
+        if (error.value) throw new Error(error.value.message)
+        busResults.value = data.value?.results || []
+      } catch (err) {
+        busError.value = err instanceof Error ? err.message : String(err)
+      } finally {
+        busLoading.value = false
+      }
+    }
+  }
+
+  // Select train/bus for booking
+  function selectTrain(train, classInfo) {
+    selectedTrain.value = {
+      ...train,
+      selectedClass: classInfo
+    }
+    setTimeout(() => {
+      const el = document.getElementById('selected-train-summary')
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }, 50)
+  }
+  function selectBus(bus) {
+    selectedBus.value = bus
+    setTimeout(() => {
+      const el = document.getElementById('selected-bus-summary')
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }, 50)
+  }
+
+  function goToTicketDetails() {
+    if (!selectedTrain.value) return
+    router.push({
+      name: 'ticket-details',
+      query: {
+        trainNumber: selectedTrain.value.trainNumber,
+        departureTime: selectedTrain.value.departureTime,
+        className: selectedTrain.value.selectedClass.className,
+        price: selectedTrain.value.selectedClass.price,
+        currency: selectedTrain.value.selectedClass.currency,
+        from: trainFrom.value,
+        to: trainTo.value,
+        date: trainDate.value?.toString?.() || ''
+      }
+    })
+  }
 </script>
 
 <!-- SEO Meta Tags -->

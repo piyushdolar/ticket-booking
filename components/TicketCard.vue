@@ -12,7 +12,7 @@
       <div class="flex min-h-0 flex-1 flex-col">
         <div class="mb-1 flex flex-wrap items-center gap-2">
           <span
-            class="rounded bg-gray-100 px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:bg-gray-700 dark:text-gray-300"
+            class="rounded bg-gray-100 px-2 py-0.5 text-xs font-semibold tracking-wider text-gray-500 uppercase dark:bg-gray-700 dark:text-gray-300"
           >
             {{ ticket.type }}
           </span>
@@ -21,7 +21,7 @@
           </span>
         </div>
         <div
-          class="mb-1 break-words text-xl font-bold text-blue-700 dark:text-teal-400"
+          class="mb-1 text-xl font-bold break-words text-blue-700 dark:text-teal-400"
         >
           {{ ticket.from }}
           <span class="mx-1 text-gray-400 dark:text-gray-500">→</span>

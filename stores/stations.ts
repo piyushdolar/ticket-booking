@@ -2,17 +2,15 @@ import { defineStore } from 'pinia'
 
 export const useStationsStore = defineStore('stations', {
   state: () => ({
-    trainStations: [] as Array<{
+    stations: [] as Array<{
+      id: number
       name: string
       code: string
+      type: string
       city: string
       country: string
-    }>,
-    busStations: [] as Array<{
-      name: string
-      code: string
-      city: string
-      country: string
+      createdAt: string
+      updatedAt: string
     }>,
     loading: false,
     error: null as string | null
@@ -24,9 +22,7 @@ export const useStationsStore = defineStore('stations', {
       try {
         const res = await fetch('/api/stations')
         const data = await res.json()
-        console.log('from store', data)
-        this.trainStations = data.trainStations || []
-        this.busStations = data.busStations || []
+        this.stations = data || []
       } catch (err) {
         this.error = (err as Error).message || 'Failed to fetch stations.'
       } finally {
@@ -35,28 +31,19 @@ export const useStationsStore = defineStore('stations', {
     }
   },
   getters: {
+    trainStations: (state) => state.stations.filter((s) => s.type === 'train'),
+    busStations: (state) => state.stations.filter((s) => s.type === 'bus'),
     trainStationOptions: (state) => (excludeCode?: string) =>
-      state.trainStations
-        .filter((s) => !excludeCode || s.code !== excludeCode)
-        .map((s) => ({ label: `${s.name} (${s.code})`, value: s.code })),
+      state.stations
+        .filter(
+          (s) => s.type === 'train' && (!excludeCode || s.code !== excludeCode)
+        )
+        .map((s) => ({ label: `${s.name} (${s.code})`, code: s.code })),
     busStationOptions: (state) => (excludeCode?: string) =>
-      state.busStations
-        .filter((s) => !excludeCode || s.code !== excludeCode)
-        .map((s) => ({ label: `${s.name} (${s.code})`, value: s.code }))
+      state.stations
+        .filter(
+          (s) => s.type === 'bus' && (!excludeCode || s.code !== excludeCode)
+        )
+        .map((s) => ({ label: `${s.name} (${s.code})`, code: s.code }))
   }
 })
-
-// In your index.vue, use the improved store and prevent duplicate station selection
-// Example usage in <script setup lang="ts"> of index.vue:
-//
-// const stationsStore = useStationsStore()
-// onMounted(() => stationsStore.fetchStations())
-//
-// const trainFrom = ref('')
-// const trainTo = ref('')
-//
-// const trainFromOptions = computed(() => stationsStore.trainStationOptions(trainTo.value))
-// const trainToOptions = computed(() => stationsStore.trainStationOptions(trainFrom.value))
-//
-// <USelectMenu :items="trainFromOptions" v-model="trainFrom" ... />
-// <USelectMenu :items="trainToOptions" v-model="trainTo" ... />
