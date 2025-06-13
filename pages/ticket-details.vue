@@ -16,13 +16,13 @@
           >
             <div class="flex items-center gap-2">
               <UIcon
-                name="i-lucide-train"
+                :name="boardingPassIcon"
                 class="h-7 w-7 text-blue-500 dark:text-teal-400"
               />
               <span
                 class="text-lg font-bold tracking-wide text-blue-700 dark:text-teal-300"
               >
-                Railways
+                {{ bookingType }}
               </span>
             </div>
             <span class="text-xs font-semibold text-gray-400">
@@ -73,13 +73,13 @@
               </div>
               <div class="flex items-center gap-1">
                 <UIcon
-                  name="i-lucide-currency-dollar"
+                  name="i-lucide-circle-dollar-sign"
                   class="h-5 w-5 text-green-500 dark:text-green-300"
                 />
                 <span
                   class="text-lg font-extrabold text-green-700 dark:text-green-400"
                 >
-                  {{ price }}
+                  {{ formatAmount(price) }}
                 </span>
                 <span class="text-xs text-gray-400">{{ currency }}</span>
               </div>
@@ -94,16 +94,6 @@
                   {{ passengerNames.filter((n) => n).join(', ') || '—' }}
                 </span>
               </div>
-              <div
-                class="qr-placeholder flex items-center justify-center rounded border border-dashed border-gray-300 bg-gray-100 p-2 dark:border-gray-700 dark:bg-gray-800"
-              >
-                <img
-                  :src="getQrCodeLink()"
-                  alt="QR code for this ticket"
-                  class="h-18 w-18 object-contain"
-                  loading="lazy"
-                />
-              </div>
             </div>
           </div>
         </div>
@@ -112,7 +102,7 @@
         class="mb-6 flex items-center justify-between rounded-md bg-gray-100 p-2 dark:bg-gray-800"
       >
         <div class="text-lg font-bold text-green-600 dark:text-green-400">
-          ${{ totalPrice }}
+          {{ totalPrice }}
           <span class="text-xs text-gray-400">{{ currency }}</span>
         </div>
         <div class="text-xs text-gray-400">* Price per person</div>
@@ -170,7 +160,7 @@
         <div
           class="mb-4 flex justify-end text-lg font-bold text-green-700 dark:text-green-400"
         >
-          Total: ${{ totalPrice }}
+          Total: {{ totalPrice }}
         </div>
         <UButton
           color="primary"
@@ -205,8 +195,10 @@
   import { UButton, UIcon, UInput } from '#components'
   import { computed, ref } from 'vue'
   import { useRoute } from 'vue-router'
+  const { formatAmount } = useAmountFormatter()
 
   const route = useRoute()
+  const bookingType = route.query.bookingType as string
   const trainNumber = route.query.trainNumber as string
   const departureTime = route.query.departureTime as string
   const className = route.query.className as string
@@ -224,6 +216,11 @@
   const passengerNames = ref<string[]>(Array(MAX_PASSENGERS).fill(''))
   const bookingSuccess = ref(false)
   const bookingRef = ref('')
+
+  // compute the correct icon name once, rather than in‑lining the ternary
+  const boardingPassIcon = computed(() =>
+    bookingType === 'train' ? 'i-lucide-train' : 'i-lucide-bus'
+  )
 
   const passengerCountError = computed(() => {
     const count = passengerCount.value
@@ -252,25 +249,13 @@
   const totalPrice = computed(() => {
     const count = passengerCount.value
     const unit = parseFloat(price)
-    return isNaN(unit) ? 0 : count * unit
+    return isNaN(unit) ? 0 : formatAmount(count * unit)
   })
 
   function showPassportWarning(index: number) {
     const name = passengerNames.value[index]
     // Show warning if name is not empty and contains non-Laotian characters (simple check)
     return !!name && /[^\u0E80-\u0EFFa-zA-Z .'-]/.test(name)
-  }
-
-  function getCurrentUrl() {
-    if (typeof window !== 'undefined') {
-      return window.location.href
-    }
-    return ''
-  }
-
-  function getQrCodeLink() {
-    // Use a public QR code generator with the current URL
-    return `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(getCurrentUrl())}`
   }
 
   async function bookTicket() {
@@ -309,7 +294,3 @@
     }
   }
 </script>
-
-<style scoped>
-  /**** Add ticket-like styling here if needed ****/
-</style>

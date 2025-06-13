@@ -12,7 +12,7 @@ export const useStationsStore = defineStore('stations', {
       createdAt: string
       updatedAt: string
     }>,
-    loading: false,
+    loading: true,
     error: null as string | null
   }),
   actions: {

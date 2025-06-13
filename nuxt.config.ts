@@ -2,15 +2,15 @@
 export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
 
-  devtools: { enabled: true },
-
   vite: {
     server: {
       fs: {
-        allow: ['..', './node_modules']
+        allow: ['..'] // allow access to the project root
       }
     }
   },
+
+  devtools: { enabled: true },
 
   modules: [
     '@nuxt/eslint',

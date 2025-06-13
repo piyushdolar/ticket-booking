@@ -225,7 +225,7 @@
                     <UButton
                       color="primary"
                       class="mt-2"
-                      @click="goToTicketDetails"
+                      @click="goToTicketDetails('train')"
                     >
                       Book This Train
                     </UButton>
@@ -418,7 +418,11 @@
                         {{ cls.currency }})
                       </span>
                     </div>
-                    <UButton color="primary" class="mt-2">
+                    <UButton
+                      color="primary"
+                      class="mt-2"
+                      @click="goToTicketDetails('bus')"
+                    >
                       Book This Bus
                     </UButton>
                   </div>
@@ -634,8 +638,8 @@
   const trainFrom = ref('VTE')
   const trainTo = ref('LPQ')
   // Bus form
-  const busFrom = ref('')
-  const busTo = ref('')
+  const busFrom = ref('VTE-BUS')
+  const busTo = ref('VVG-BUS')
 
   const today = computed(() => intlToday(getLocalTimeZone()))
 
@@ -650,7 +654,7 @@
   const busResults = ref(null) // was []
   const busError = ref(null)
   const busLoading = ref(false)
-  const busDate = ref(null)
+  const busDate = today //ref(null)
 
   // Selected train/bus for booking
   const selectedTrain = ref(null)
@@ -769,11 +773,12 @@
     }, 50)
   }
 
-  function goToTicketDetails() {
+  function goToTicketDetails(bookingType: 'train' | 'bus') {
     if (!selectedTrain.value) return
     router.push({
       name: 'ticket-details',
       query: {
+        bookingType,
         trainNumber: selectedTrain.value.trainNumber,
         departureTime: selectedTrain.value.departureTime,
         className: selectedTrain.value.selectedClass.className,
