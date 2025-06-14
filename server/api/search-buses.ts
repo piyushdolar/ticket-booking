@@ -39,6 +39,7 @@ export default defineEventHandler(async (event) => {
       busNumber: route.busNumber,
       departureTime: route.departureTime,
       classes: classes.map((c) => ({
+        id: c.id,
         className: c.className,
         price: c.price,
         currency: c.currency

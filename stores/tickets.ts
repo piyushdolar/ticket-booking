@@ -1,5 +1,4 @@
 import { defineStore } from 'pinia'
-
 export const useTicketsStore = defineStore('tickets', {
   state: () => ({
     tickets: [
@@ -43,9 +42,33 @@ export const useTicketsStore = defineStore('tickets', {
         seat: 'B3-11',
         passenger: 'Sengdao Phanouvong'
       }
-    ]
+    ],
+    previewTicket: {
+      fromStation: '',
+      fromStationCode: '',
+      toStation: '',
+      toStationCode: '',
+      departureTime: '',
+      price: 0,
+      seat: '',
+      trainNumber: '',
+      className: '',
+      currency: 'USD'
+    },
+    loading: false
   }),
   actions: {
+    async fetchPreviewTicket(bookingType: string, classId: string) {
+      this.loading = true
+      const res = await fetch(
+        `/api/preview-ticket?bookingType=${encodeURIComponent(bookingType)}&classId=${encodeURIComponent(classId)}`
+      )
+      const data = await res.json()
+      if (data && !data.error) {
+        this.previewTicket = data
+      }
+      this.loading = false
+    },
     searchTickets(_type: string, _from: string, _to: string, _date: string) {
       // TODO: Implement search logic
     },

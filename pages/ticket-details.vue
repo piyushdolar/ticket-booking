@@ -12,7 +12,7 @@
           <div class="boarding-pass-cut boarding-pass-cut-left"></div>
           <div class="boarding-pass-cut boarding-pass-cut-right"></div>
           <div
-            class="boarding-pass-brand flex items-center justify-between px-6 pt-4"
+            class="boarding-pass-brand flex items-center justify-between pt-4"
           >
             <div class="flex items-center gap-2">
               <UIcon
@@ -20,7 +20,7 @@
                 class="h-7 w-7 text-blue-500 dark:text-teal-400"
               />
               <span
-                class="text-lg font-bold tracking-wide text-blue-700 dark:text-teal-300"
+                class="text-lg font-bold tracking-wide text-blue-700 capitalize dark:text-teal-300"
               >
                 {{ bookingType }}
               </span>
@@ -29,37 +29,43 @@
               Boarding Pass
             </span>
           </div>
-          <div class="boarding-pass-content flex flex-col gap-2 px-6 pt-2 pb-4">
+          <div class="boarding-pass-content flex flex-col gap-2 pt-2 pb-4">
             <div class="flex items-center justify-between">
               <div>
                 <div class="text-xs text-gray-400">From</div>
                 <div
                   class="text-base font-bold text-blue-700 dark:text-teal-400"
                 >
-                  {{ from }}
+                  {{ previewTicket.fromStation }}
+                  ({{ previewTicket.fromStationCode }})
                 </div>
               </div>
               <UIcon
                 name="i-lucide-arrow-right"
-                class="h-5 w-5 text-gray-400"
+                class="mx-4 h-6 w-6 text-gray-400"
               />
               <div>
                 <div class="text-xs text-gray-400">To</div>
                 <div
                   class="text-base font-bold text-blue-700 dark:text-teal-400"
                 >
-                  {{ to }}
+                  {{ previewTicket.toStation }}
+                  ({{ previewTicket.toStationCode }})
                 </div>
               </div>
             </div>
             <div class="mt-2 flex items-center justify-between">
               <div>
-                <div class="text-xs text-gray-400">Train</div>
-                <div class="font-semibold">{{ trainNumber }}</div>
+                <div class="text-xs text-gray-400 capitalize">
+                  {{ bookingType }}
+                </div>
+                <div class="font-semibold">
+                  {{ bookingType === 'train' ? trainNumber : busNumber }}
+                </div>
               </div>
               <div>
                 <div class="text-xs text-gray-400">Class</div>
-                <div class="font-semibold">{{ className }}</div>
+                <div class="font-semibold">{{ previewTicket.className }}</div>
               </div>
               <div>
                 <div class="text-xs text-gray-400">Date</div>
@@ -69,19 +75,17 @@
             <div class="mt-2 flex items-center justify-between">
               <div>
                 <div class="text-xs text-gray-400">Departure</div>
-                <div class="font-semibold">{{ departureTime }}</div>
+                <div class="font-semibold">
+                  {{ previewTicket.departureTime }}
+                </div>
               </div>
-              <div class="flex items-center gap-1">
-                <UIcon
-                  name="i-lucide-circle-dollar-sign"
-                  class="h-5 w-5 text-green-500 dark:text-green-300"
-                />
-                <span
+              <div>
+                <div class="text-xs text-gray-400">Price</div>
+                <div
                   class="text-lg font-extrabold text-green-700 dark:text-green-400"
                 >
-                  {{ formatAmount(price) }}
-                </span>
-                <span class="text-xs text-gray-400">{{ currency }}</span>
+                  {{ formatAmount(previewTicket.price) }}
+                </div>
               </div>
             </div>
             <div class="boarding-pass-divider my-3"></div>
@@ -103,7 +107,9 @@
       >
         <div class="text-lg font-bold text-green-600 dark:text-green-400">
           {{ totalPrice }}
-          <span class="text-xs text-gray-400">{{ currency }}</span>
+          <span class="text-xs text-gray-400">
+            {{ previewTicket.currency }}
+          </span>
         </div>
         <div class="text-xs text-gray-400">* Price per person</div>
       </div>
@@ -180,12 +186,6 @@
         Booking successful! Your ticket reference:
         <span class="font-bold">{{ bookingRef }}</span>
       </div>
-      <div
-        v-if="bookingError"
-        class="mt-6 rounded-lg bg-red-50 p-4 text-center text-red-700 dark:bg-red-900 dark:text-red-300"
-      >
-        {{ bookingError }}
-      </div>
     </div>
   </div>
 </template>
@@ -193,22 +193,50 @@
 <script setup lang="ts">
   import { useFetch } from '#app'
   import { UButton, UIcon, UInput } from '#components'
-  import { computed, ref } from 'vue'
+  import { storeToRefs } from 'pinia'
+  import { computed, onMounted, ref } from 'vue'
   import { useRoute } from 'vue-router'
+  import { useTicketsStore } from '~/stores/tickets'
   const { formatAmount } = useAmountFormatter()
 
   const route = useRoute()
   const bookingType = route.query.bookingType as string
   const trainNumber = route.query.trainNumber as string
-  const departureTime = route.query.departureTime as string
-  const className = route.query.className as string
-  const price = route.query.price as string
-  const currency = route.query.currency as string
-  const from = route.query.from as string
-  const to = route.query.to as string
+  const busNumber = route.query.busNumber as string
+  const classId = route.query.classId as string
   const date = route.query.date as string
 
-  const bookingError = ref('')
+  const loading = ref(true)
+  const previewError = ref('')
+
+  // Pinia store
+  const ticketsStore = useTicketsStore()
+  const { previewTicket } = storeToRefs(ticketsStore)
+
+  // Fetch ticket details from API/backend
+  async function fetchTicketDetails() {
+    loading.value = true
+    previewError.value = ''
+    try {
+      await ticketsStore.fetchPreviewTicket(bookingType, classId)
+      if (!previewTicket) {
+        previewError.value = 'Ticket not found.'
+        loading.value = false
+        return
+      }
+    } catch (err) {
+      previewError.value = err instanceof Error ? err.message : String(err)
+    } finally {
+      loading.value = false
+    }
+  }
+
+  onMounted(() => {
+    if ((bookingType !== 'train' && bookingType !== 'bus') || !classId) {
+      navigateTo('/')
+    }
+    fetchTicketDetails()
+  })
 
   const passengerCount = ref(1)
   const MAX_PASSENGERS = 6
@@ -248,7 +276,7 @@
 
   const totalPrice = computed(() => {
     const count = passengerCount.value
-    const unit = parseFloat(price)
+    const unit = parseFloat(previewTicket.price)
     return isNaN(unit) ? 0 : formatAmount(count * unit)
   })
 
@@ -259,19 +287,13 @@
   }
 
   async function bookTicket() {
-    bookingError.value = ''
     bookingSuccess.value = false
     try {
       const { data, error } = await useFetch('/api/book-train', {
         method: 'POST',
         body: {
           trainNumber,
-          departureTime,
-          className,
-          price,
-          currency,
-          from,
-          to,
+          previewTicket,
           date,
           passengerNames: passengerNames.value
             .slice(0, passengerCount.value)
@@ -290,7 +312,7 @@
       passengerNames.value = Array(MAX_PASSENGERS).fill('')
       passengerCount.value = 1
     } catch (err) {
-      bookingError.value = err instanceof Error ? err.message : String(err)
+      previewError.value = err instanceof Error ? err.message : String(err)
     }
   }
 </script>

@@ -353,7 +353,6 @@
                   v-for="bus in busResults"
                   :key="bus.busNumber + bus.departureTime"
                   class="cursor-pointer border border-blue-100 bg-white dark:border-teal-900 dark:bg-gray-900"
-                  @click="selectBus(bus)"
                 >
                   <div
                     class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between"
@@ -379,6 +378,7 @@
                       v-for="cls in bus.classes"
                       :key="cls.className"
                       class="flex min-w-[120px] flex-col items-center rounded-lg bg-blue-50 px-4 py-2 dark:bg-teal-950"
+                      @click="selectBus(bus, cls)"
                     >
                       <span
                         class="font-semibold text-blue-700 dark:text-teal-400"
@@ -599,7 +599,6 @@
 </template>
 
 <script setup lang="ts">
-  import { useFetch } from '#app'
   import { UAccordion, UButton, UCard, UIcon, UInput, UTabs } from '#components'
   import { getLocalTimeZone, today as intlToday } from '@internationalized/date'
   import { computed, onMounted, ref } from 'vue'
@@ -704,7 +703,7 @@
       trainResults.value = null
       selectedTrain.value = null
       try {
-        const { data, error } = await useFetch('/api/search-trains', {
+        const data = await $fetch('/api/search-trains', {
           method: 'GET',
           params: {
             from:
@@ -717,8 +716,7 @@
                 ?.label.split(' (')[0] || trainTo.value
           }
         })
-        if (error.value) throw new Error(error.value.message)
-        trainResults.value = data.value?.results || []
+        trainResults.value = data?.results || []
       } catch (err) {
         trainError.value = err instanceof Error ? err.message : String(err)
       } finally {
@@ -731,7 +729,7 @@
       selectedBus.value = null
       try {
         // You need to implement /api/search-buses endpoint similarly to search-trains
-        const { data, error } = await useFetch('/api/search-buses', {
+        const data = await $fetch('/api/search-buses', {
           method: 'GET',
           params: {
             from:
@@ -744,8 +742,7 @@
                 ?.label.split(' (')[0] || busTo.value
           }
         })
-        if (error.value) throw new Error(error.value.message)
-        busResults.value = data.value?.results || []
+        busResults.value = data?.results || []
       } catch (err) {
         busError.value = err instanceof Error ? err.message : String(err)
       } finally {
@@ -765,8 +762,11 @@
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' })
     }, 50)
   }
-  function selectBus(bus) {
-    selectedBus.value = bus
+  function selectBus(bus, classInfo) {
+    selectedBus.value = {
+      ...bus,
+      selectedClass: classInfo
+    }
     setTimeout(() => {
       const el = document.getElementById('selected-bus-summary')
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' })
@@ -774,21 +774,29 @@
   }
 
   function goToTicketDetails(bookingType: 'train' | 'bus') {
-    if (!selectedTrain.value) return
-    router.push({
-      name: 'ticket-details',
-      query: {
-        bookingType,
-        trainNumber: selectedTrain.value.trainNumber,
-        departureTime: selectedTrain.value.departureTime,
-        className: selectedTrain.value.selectedClass.className,
-        price: selectedTrain.value.selectedClass.price,
-        currency: selectedTrain.value.selectedClass.currency,
-        from: trainFrom.value,
-        to: trainTo.value,
-        date: trainDate.value?.toString?.() || ''
-      }
-    })
+    if (bookingType === 'train') {
+      if (!selectedTrain.value) return
+      router.push({
+        name: 'ticket-details',
+        query: {
+          bookingType,
+          trainNumber: selectedTrain.value.trainNumber,
+          classId: selectedTrain.value.selectedClass.id,
+          date: trainDate.value?.toString?.() || ''
+        }
+      })
+    } else if (bookingType === 'bus') {
+      if (!selectedBus.value) return
+      router.push({
+        name: 'ticket-details',
+        query: {
+          bookingType,
+          busNumber: selectedBus.value.busNumber,
+          classId: selectedBus.value.selectedClass.id,
+          date: busDate.value?.toString?.() || ''
+        }
+      })
+    }
   }
 </script>
 
