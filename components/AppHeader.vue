@@ -9,7 +9,7 @@
           class="h-7 w-7 text-blue-600 dark:text-teal-400"
         />
         <span class="text-xl font-bold text-blue-700 dark:text-teal-300">
-          Ticketly
+          Ticketly v1.0
         </span>
       </div>
       <ul
