@@ -8,9 +8,12 @@
           name="lucide:train"
           class="h-7 w-7 text-blue-600 dark:text-teal-400"
         />
-        <span class="text-xl font-bold text-blue-700 dark:text-teal-300">
+        <NuxtLink
+          to="/"
+          class="text-xl font-bold text-blue-700 dark:text-teal-300"
+        >
           Ticketly
-        </span>
+        </NuxtLink>
       </div>
       <ul
         class="hidden gap-6 font-medium text-gray-700 md:flex dark:text-gray-200"
@@ -38,8 +41,27 @@
         </li>
       </ul>
       <div class="flex items-center gap-2">
-        <UButton color="primary" variant="soft" to="/login">Login</UButton>
-        <UButton color="primary" to="/register">Register</UButton>
+        <template v-if="user?.isActivated">
+          <span
+            class="mr-2 text-sm font-semibold text-gray-700 dark:text-gray-200"
+          >
+            {{ user.name }}
+          </span>
+          <UButton color="error" variant="soft" @click="logout">
+            <UIcon name="lucide:log-out" class="mr-1" />
+            Logout
+          </UButton>
+        </template>
+        <template v-else>
+          <UButton color="primary" variant="soft" to="/login">
+            <UIcon name="lucide:log-in" class="mr-1" />
+            Login
+          </UButton>
+          <UButton color="primary" to="/register">
+            <UIcon name="lucide:user-plus" class="mr-1" />
+            Register
+          </UButton>
+        </template>
       </div>
     </nav>
   </header>
@@ -47,4 +69,16 @@
 
 <script setup lang="ts">
   import { UButton, UIcon } from '#components'
+  import { useRouter } from 'vue-router'
+  import { useAuthStore } from '~/stores/auth'
+
+  const auth = useAuthStore()
+  const router = useRouter()
+
+  const user = computed(() => auth.user)
+
+  function logout() {
+    auth.logout()
+    router.push('/')
+  }
 </script>

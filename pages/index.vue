@@ -22,7 +22,9 @@
           See Tickets
         </UButton>
       </div>
+      <UProgress v-if="stationsStore.loading" animation="swing" />
       <UTabs
+        v-else
         :items="[
           { label: 'Train', icon: 'i-lucide-train', slot: 'train' },
           { label: 'Bus', icon: 'i-lucide-bus', slot: 'bus' }
@@ -628,21 +630,15 @@
     }
   ]
 
+  const stationsStore = useStationsStore()
   onMounted(() => stationsStore.fetchStations())
 
-  const stationsStore = useStationsStore()
   const router = useRouter()
-
-  // Train form
-  const trainFrom = ref('VTE')
-  const trainTo = ref('LPQ')
-  // Bus form
-  const busFrom = ref('VTE-BUS')
-  const busTo = ref('VVG-BUS')
-
   const today = computed(() => intlToday(getLocalTimeZone()))
 
   // Train
+  const trainFrom = ref('VTE')
+  const trainTo = ref('LPQ')
   const trainResults = ref(null) // was []
   const trainError = ref(null)
   const trainLoading = ref(false)
@@ -650,6 +646,8 @@
   const tickets = useTicketsStore().tickets
 
   // Bus
+  const busFrom = ref('VTE-BUS')
+  const busTo = ref('VVG-BUS')
   const busResults = ref(null) // was []
   const busError = ref(null)
   const busLoading = ref(false)

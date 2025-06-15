@@ -1,5 +1,7 @@
 // server/db/seed.ts
+import bcrypt from 'bcryptjs'
 import { db } from './index'
+
 import {
   bookings,
   busClasses,
@@ -7,7 +9,8 @@ import {
   stations,
   trainClasses,
   trainRoutes,
-  transportTickets
+  transportTickets,
+  users
 } from './schema'
 
 async function seed() {
@@ -19,6 +22,28 @@ async function seed() {
   await db.delete(trainClasses)
   await db.delete(trainRoutes)
   await db.delete(stations)
+  await db.delete(users)
+
+  // --- USERS ---
+  const userData = [
+    {
+      id: 1,
+      name: 'John Doe (Admin)',
+      email: 'admin@gmail.com',
+      passwordHash: await bcrypt.hash('test@123', 10), // Hash the password
+      isAdmin: 1,
+      isActivated: 1
+    },
+    {
+      id: 2,
+      name: 'Jane Smith (User)',
+      email: 'user@gmail.com',
+      passwordHash: await bcrypt.hash('test@123', 10), // Hash the password
+      isAdmin: 0,
+      isActivated: 0
+    }
+  ]
+  await db.insert(users).values(userData)
 
   // --- STATIONS ---
   const stationData = [

@@ -16,13 +16,14 @@
       >
         Create an Account
       </h1>
-      <form class="flex flex-col gap-4">
+      <form class="flex flex-col gap-4" @submit.prevent="onRegister">
         <UInput
           v-model="name"
           type="text"
           placeholder="Full Name"
           size="md"
           required
+          :error="nameError"
         />
         <UInput
           v-model="email"
@@ -30,6 +31,7 @@
           placeholder="Email address"
           size="md"
           required
+          :error="emailError"
         />
         <UInput
           v-model="password"
@@ -37,15 +39,26 @@
           placeholder="Password"
           size="md"
           required
+          :error="passwordError"
         />
         <UButton
           color="primary"
           size="lg"
           class="mt-2 w-full"
-          @click.prevent="register"
+          type="submit"
+          :loading="auth.loading"
         >
           Register
         </UButton>
+        <div v-if="auth.error" class="mt-2 text-center text-sm text-red-500">
+          {{ auth.error }}
+        </div>
+        <div
+          v-if="auth.success"
+          class="mt-2 text-center text-sm text-green-600"
+        >
+          {{ auth.success }}
+        </div>
       </form>
       <div class="mt-4 text-center text-sm text-gray-500 dark:text-gray-300">
         Already have an account?
@@ -63,10 +76,44 @@
 <script setup lang="ts">
   import { UIcon } from '#components'
   import { ref } from 'vue'
+  import { useAuthStore } from '~/stores/auth'
+
+  const auth = useAuthStore()
   const name = ref('')
   const email = ref('')
   const password = ref('')
-  function register() {
-    // TODO: Connect to Pinia store or API
+  const nameError = ref('')
+  const emailError = ref('')
+  const passwordError = ref('')
+
+  function validate() {
+    nameError.value = ''
+    emailError.value = ''
+    passwordError.value = ''
+    let valid = true
+    if (!name.value) {
+      nameError.value = 'Name is required'
+      valid = false
+    }
+    if (!email.value) {
+      emailError.value = 'Email is required'
+      valid = false
+    } else if (!/^[^@]+@[^@]+\.[^@]+$/.test(email.value)) {
+      emailError.value = 'Invalid email address'
+      valid = false
+    }
+    if (!password.value) {
+      passwordError.value = 'Password is required'
+      valid = false
+    } else if (password.value.length < 6) {
+      passwordError.value = 'Password must be at least 6 characters'
+      valid = false
+    }
+    return valid
+  }
+
+  async function onRegister() {
+    if (!validate()) return
+    await auth.register(name.value, email.value, password.value)
   }
 </script>

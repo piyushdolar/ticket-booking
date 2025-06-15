@@ -36,9 +36,15 @@
   const showLogin = ref(false)
   const showRegister = ref(false)
   const themeStore = useThemeStore()
+  const auth = useAuthStore()
+
   const themeColor = computed(() => themeStore.color)
   const availableColors = computed(() => themeStore.availableColors)
   function setThemeColor(color: string) {
     themeStore.setColor(color)
   }
+
+  onMounted(() => {
+    auth.loadUser()
+  })
 </script>

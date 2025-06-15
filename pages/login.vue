@@ -16,13 +16,14 @@
       >
         Login to Ticketly
       </h1>
-      <form class="flex flex-col gap-4">
+      <form class="flex flex-col gap-4" @submit.prevent="onLogin">
         <UInput
           v-model="email"
           type="email"
           placeholder="Email address"
           size="md"
           required
+          :error="emailError"
         />
         <UInput
           v-model="password"
@@ -30,15 +31,20 @@
           placeholder="Password"
           size="md"
           required
+          :error="passwordError"
         />
         <UButton
           color="primary"
           size="lg"
           class="mt-2 w-full"
-          @click.prevent="login"
+          type="submit"
+          :loading="auth.loading"
         >
           Login
         </UButton>
+        <div v-if="auth.error" class="mt-2 text-center text-sm text-red-500">
+          {{ auth.error }}
+        </div>
       </form>
       <div class="mt-4 text-center text-sm text-gray-500 dark:text-gray-300">
         Don't have an account?
@@ -56,9 +62,44 @@
 <script setup lang="ts">
   import { UIcon } from '#components'
   import { ref } from 'vue'
+  import { useRouter } from 'vue-router'
+  import { useAuthStore } from '~/stores/auth'
+
+  const auth = useAuthStore()
+  const router = useRouter()
   const email = ref('')
   const password = ref('')
-  function login() {
-    // TODO: Connect to Pinia store or API
+  const emailError = ref('')
+  const passwordError = ref('')
+
+  function validate() {
+    emailError.value = ''
+    passwordError.value = ''
+    let valid = true
+    if (!email.value) {
+      emailError.value = 'Email is required'
+      valid = false
+    } else if (!/^[^@]+@[^@]+\.[^@]+$/.test(email.value)) {
+      emailError.value = 'Invalid email address'
+      valid = false
+    }
+    if (!password.value) {
+      passwordError.value = 'Password is required'
+      valid = false
+    }
+    return valid
+  }
+
+  async function onLogin() {
+    if (!validate()) return
+    const ok = await auth.login(email.value, password.value)
+    if (ok) {
+      const user = auth.user
+      if (user && user.isAdmin) {
+        router.push('/admin')
+      } else {
+        router.push('/')
+      }
+    }
   }
 </script>

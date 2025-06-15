@@ -14,8 +14,10 @@ import {
 // USERS TABLE
 export const users = pgTable('users', {
   id: serial('id').primaryKey(),
+  name: varchar('name', { length: 100 }), // optional, can be null
   email: varchar('email', { length: 255 }).notNull().unique(),
   passwordHash: varchar('password_hash', { length: 255 }), // optional
+  isAdmin: integer('is_admin').default(0), // 0 = not admin, 1 = admin
   isActivated: integer('is_activated').default(0), // 0 = not activated, 1 = activated
   createdAt: timestamp('created_at').defaultNow(),
   updatedAt: timestamp('updated_at').defaultNow()

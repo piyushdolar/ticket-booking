@@ -1,4 +1,30 @@
 import { defineStore } from 'pinia'
+
+interface Ticket {
+  id: number
+  type: string
+  from: string
+  to: string
+  date: string
+  price: string
+  seat: string
+  passenger: string
+}
+
+interface PreviewTicket {
+  fromStation: string
+  fromStationCode: string
+  toStation: string
+  toStationCode: string
+  departureTime: string
+  price: number
+  seat: string
+  trainNumber?: string
+  busNumber?: string
+  className: string
+  currency: string
+}
+
 export const useTicketsStore = defineStore('tickets', {
   state: () => ({
     tickets: [
@@ -8,7 +34,7 @@ export const useTicketsStore = defineStore('tickets', {
         from: 'Vientiane',
         to: 'Luang Prabang',
         date: '2025-06-01',
-        price: 20.0,
+        price: '20+',
         seat: 'C3-10',
         passenger: 'Somsanith Phommasane'
       },
@@ -18,7 +44,7 @@ export const useTicketsStore = defineStore('tickets', {
         from: 'Pakse',
         to: 'Savannakhet',
         date: '2025-06-02',
-        price: 15.0,
+        price: '20+',
         seat: 'D1-07',
         passenger: 'Khamla Inthavong'
       },
@@ -28,7 +54,7 @@ export const useTicketsStore = defineStore('tickets', {
         from: 'Vang Vieng',
         to: 'Vientiane',
         date: '2025-06-03',
-        price: 18.0,
+        price: '20+',
         seat: 'A2-03',
         passenger: 'Noy Chanthavong'
       },
@@ -38,11 +64,11 @@ export const useTicketsStore = defineStore('tickets', {
         from: 'Luang Prabang',
         to: 'Vang Vieng',
         date: '2025-06-04',
-        price: 12.0,
+        price: '20+',
         seat: 'B3-11',
         passenger: 'Sengdao Phanouvong'
       }
-    ],
+    ] as Ticket[],
     previewTicket: {
       fromStation: '',
       fromStationCode: '',
@@ -54,20 +80,26 @@ export const useTicketsStore = defineStore('tickets', {
       trainNumber: '',
       className: '',
       currency: 'USD'
-    },
+    } as PreviewTicket,
     loading: false
   }),
   actions: {
     async fetchPreviewTicket(bookingType: string, classId: string) {
       this.loading = true
-      const res = await fetch(
-        `/api/preview-ticket?bookingType=${encodeURIComponent(bookingType)}&classId=${encodeURIComponent(classId)}`
-      )
-      const data = await res.json()
-      if (data && !data.error) {
-        this.previewTicket = data
+      try {
+        const res = await fetch(
+          `/api/preview-ticket?bookingType=${encodeURIComponent(bookingType)}&classId=${encodeURIComponent(classId)}`
+        )
+        if (!res.ok) throw new Error('Failed to fetch preview ticket')
+        const data = await res.json()
+        if (data && !data.error) {
+          this.previewTicket = data
+        }
+      } catch (error) {
+        // Optionally handle error
+      } finally {
+        this.loading = false
       }
-      this.loading = false
     },
     searchTickets(_type: string, _from: string, _to: string, _date: string) {
       // TODO: Implement search logic
