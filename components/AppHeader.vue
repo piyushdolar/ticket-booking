@@ -14,6 +14,9 @@
         >
           Ticketly
         </NuxtLink>
+        <span class="mt-[2px] text-xs text-gray-500 dark:text-gray-400">
+          v{{ version || '1.0.0' }}
+        </span>
       </div>
       <ul
         class="hidden gap-6 font-medium text-gray-700 md:flex dark:text-gray-200"
@@ -81,4 +84,8 @@
     auth.logout()
     router.push('/')
   }
+
+  const { data: version } = await useFetch('/api/version', {
+    server: false // ⬅️ important: disable SSR
+  })
 </script>
