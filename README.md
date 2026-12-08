@@ -1,79 +1,45 @@
-# Nuxt 3 Minimal Starter
+# Ticket Booking (Ticketly)
 
-Look at the [Nuxt 3 documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+Train and bus ticket booking for Laos, built with Nuxt 4, Nuxt UI, and
+PostgreSQL.
 
-## Setup
+[Live site](https://laos-ticket-booking.vercel.app)
 
-Make sure to install the dependencies:
+## Local development
 
-```bash
-# npm
-npm install
-
-# pnpm
-pnpm install
-
-# yarn
-yarn install
-
-# bun
-bun install
-```
-
-## Development Server
-
-Start the development server on `http://localhost:3000`:
+Use Node.js 22.22.3 or later in the 22.x line, Node.js 24.15.0 or later in the
+24.x line, or Node.js 26+. Use pnpm 10.12.1, as pinned in `package.json`.
 
 ```bash
-# npm
-npm run dev
-
-# pnpm
+pnpm install --frozen-lockfile
 pnpm run dev
-
-# yarn
-yarn dev
-
-# bun
-bun run dev
 ```
 
-## Production
+Open [localhost:3000](http://localhost:3000). For database-backed features, set
+`DATABASE_URL` in your shell to the connection string for a development
+PostgreSQL database before starting the app or running database commands.
 
-Build the application for production:
+## Database setup
+
+For a fresh development database, run `pnpm run db:push` to create the schema.
+Use `pnpm run db:seed` only on a disposable development database. The seed
+script clears existing users, bookings, and transport data before adding sample
+data.
+
+## Build and checks
 
 ```bash
-# npm
-npm run build
-
-# pnpm
+pnpm run lint
 pnpm run build
-
-# yarn
-yarn build
-
-# bun
-bun run build
-```
-
-Locally preview production build:
-
-```bash
-# npm
-npm run preview
-
-# pnpm
 pnpm run preview
-
-# yarn
-yarn preview
-
-# bun
-bun run preview
 ```
 
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+## Production deployment
 
+Vercel deploys the GitHub `main` branch to
+[laos-ticket-booking.vercel.app](https://laos-ticket-booking.vercel.app).
+Configure the production database connection as `DATABASE_URL` in the Vercel
+project's Production environment.
 
-# Add seeding
-npx tsx server/db/seed.ts
+The previous VPS was retired and its SSH deployment workflow was removed. Use
+the Vercel production deployment and its build logs for release verification.

@@ -27,7 +27,7 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     public: {
-      baseUrl: 'http://localhost:3000' // Update for production
+      baseUrl: 'http://localhost:3000'
     }
   },
   compatibilityDate: '2025-05-16'
