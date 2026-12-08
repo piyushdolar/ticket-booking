@@ -733,7 +733,7 @@ async function seed() {
     },
     // Vietnam
     {
-      id: busRouteId++,
+      id: busRouteId,
       fromStationId: getStationId('VTE-BUS'),
       toStationId: getStationId('HAN-BUS'),
       busNumber: 'VN-1',

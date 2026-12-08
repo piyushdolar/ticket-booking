@@ -3,25 +3,21 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
 
   vite: {
-    server: {
-      fs: {
-        allow: ['..'] // allow access to the project root
-      }
+    ssr: {
+      // Bundle package-internal imports so Nitro can run its standalone output.
+      noExternal: ['tailwind-variants', '@iconify/utils']
     }
   },
 
-  devtools: { enabled: true },
+  devtools: { enabled: false },
 
   modules: [
     '@nuxt/eslint',
     '@nuxt/ui',
     '@nuxt/icon',
-    '@nuxt/image',
     '@pinia/nuxt',
     '@nuxtjs/sitemap',
-    '@nuxtjs/eslint-module',
-    '@nuxtjs/robots',
-    '@nuxt/eslint' // Nuxt 3 ESLint module
+    '@nuxtjs/robots'
   ],
 
   ui: {

@@ -75,12 +75,12 @@
 
 <style>
   /* Ensure all TicketCards in a flex/grid parent have equal height */
-  :deep(.ticket-card-parent) {
+  .ticket-card-parent {
     display: flex;
     flex-wrap: wrap;
     gap: 1rem;
   }
-  :deep(.ticket-card-parent) > * {
+  .ticket-card-parent > * {
     flex: 1 1 320px;
     min-width: 0;
     display: flex;
