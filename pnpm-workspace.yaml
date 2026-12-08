@@ -1,3 +1,13 @@
+# Declare needed peers explicitly so Nuxt does not pull in disabled DevTools.
+autoInstallPeers: false
+
+overrides:
+  '@esbuild-kit/core-utils>esbuild': ^0.28.2
+  '@mapbox/node-pre-gyp>tar': ^8.1.5
+  'readdir-glob>minimatch': ^11.0.11
+  'unplugin>webpack': ^5.113.0
+  '@nuxt/eslint>vite-plugin-eslint2': ^5.3.0
+
 onlyBuiltDependencies:
   - '@parcel/watcher'
   - '@tailwindcss/oxide'
